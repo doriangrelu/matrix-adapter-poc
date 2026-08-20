@@ -1,0 +1,19 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: chat-bff
+  thymeleaf:
+    cache: false
+
+chat:
+  adapter:
+    base-url: ${ADAPTER_BASE_URL:http://localhost:8081}
+    websocket-url: ${ADAPTER_WS_URL:ws://localhost:8081/ws}
+    service-token: ${ADAPTER_SERVICE_TOKEN:poc-shared-service-token}
+    history-size: 50
+
+logging:
+  level:
+    fr.poc.chat: DEBUG

@@ -1,0 +1,4 @@
+**/target/
+synapse-data/
+.idea/
+.git/

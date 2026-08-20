@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>POC Chat Matrix</title>
+    <link rel="stylesheet" th:href="@{/css/chat.css}"/>
+</head>
+<body>
+<header class="topbar">
+    <div>
+        <strong>POC Chat Matrix</strong>
+        <span class="room" th:text="${roomId} ?: 'salon en cours de création'">!room:localhost</span>
+    </div>
+    <div class="identity">
+        <span class="badge" th:text="${currentUser}">user</span>
+        <span id="connection" class="status offline">hors ligne</span>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="link">Déconnexion</button>
+        </form>
+    </div>
+</header>
+
+<main class="chat">
+    <div class="warning" th:if="${warning}" th:text="${warning}"></div>
+
+    <ul id="messages" class="messages">
+        <li th:each="message : ${messages}" th:classappend="${message.mine} ? 'mine' : ''">
+            <span class="author" th:text="${message.author}">alice</span>
+            <span class="body" th:text="${message.body}">message</span>
+            <span class="time" th:text="${message.time}">12:00</span>
+        </li>
+    </ul>
+
+    <form id="composer" class="composer">
+        <input id="messageInput" type="text" autocomplete="off" maxlength="2000"
+               placeholder="Écrivez votre message…" required/>
+        <button type="submit">Envoyer</button>
+    </form>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const currentUser = /*[[${currentUser}]]*/ 'user';
+    const endpoint = (window.location.protocol === 'https:' ? 'wss://' : 'ws://')
+        + window.location.host + '/ws-chat';
+
+    const messages = document.getElementById('messages');
+    const connection = document.getElementById('connection');
+    const input = document.getElementById('messageInput');
+
+    function formatTime(epochMillis) {
+        return new Date(epochMillis).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+    }
+
+    function append(message) {
+        const line = document.createElement('li');
+        if (message.author === currentUser) {
+            line.classList.add('mine');
+        }
+        const author = document.createElement('span');
+        author.className = 'author';
+        author.textContent = message.author;
+        const body = document.createElement('span');
+        body.className = 'body';
+        body.textContent = message.body;
+        const time = document.createElement('span');
+        time.className = 'time';
+        time.textContent = formatTime(message.sentAt);
+        line.append(author, body, time);
+        messages.appendChild(line);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    const client = new StompJs.Client({
+        brokerURL: endpoint,
+        reconnectDelay: 3000
+    });
+
+    client.onConnect = function () {
+        connection.textContent = 'en ligne';
+        connection.classList.remove('offline');
+        client.subscribe('/topic/chat', function (frame) {
+            append(JSON.parse(frame.body));
+        });
+        client.subscribe('/user/queue/errors', function (frame) {
+            console.warn('Chat error:', frame.body);
+        });
+    };
+
+    client.onWebSocketClose = function () {
+        connection.textContent = 'hors ligne';
+        connection.classList.add('offline');
+    };
+
+    client.onStompError = function (frame) {
+        console.error('STOMP error', frame.headers['message'], frame.body);
+    };
+
+    client.activate();
+
+    document.getElementById('composer').addEventListener('submit', function (event) {
+        event.preventDefault();
+        const body = input.value.trim();
+        if (body.length === 0 || !client.connected) {
+            return;
+        }
+        client.publish({destination: '/app/chat.send', body: JSON.stringify({body: body})});
+        input.value = '';
+    });
+
+    messages.scrollTop = messages.scrollHeight;
+    /*]]>*/
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+services:
+
+  synapse:
+    image: matrixdotorg/synapse:latest
+    container_name: poc-synapse
+    environment:
+      SYNAPSE_SERVER_NAME: localhost
+      SYNAPSE_REPORT_STATS: "no"
+      SYNAPSE_CONFIG_PATH: /data/homeserver.yaml
+      UID: "0"
+      GID: "0"
+    volumes:
+      - ./synapse-data:/data
+    ports:
+      - "8008:8008"
+    restart: unless-stopped
+
+  matrix-adapter:
+    build:
+      context: .
+      dockerfile: matrix-adapter/Dockerfile
+    container_name: poc-matrix-adapter
+    environment:
+      TZ: Europe/Paris
+      MATRIX_BASE_URL: http://synapse:8008
+      MATRIX_SERVER_NAME: localhost
+      ADAPTER_SERVICE_TOKEN: poc-shared-service-token
+      ADAPTER_CRYPTO_KEY: cG9jLW1hdHJpeC1hZGFwdGVyLWRlbW8ta2V5LTMyISE=
+    depends_on:
+      - synapse
+    ports:
+      - "8081:8081"
+    restart: unless-stopped
+
+  chat-bff:
+    build:
+      context: .
+      dockerfile: chat-bff/Dockerfile
+    container_name: poc-chat-bff
+    environment:
+      TZ: Europe/Paris
+      ADAPTER_BASE_URL: http://matrix-adapter:8081
+      ADAPTER_WS_URL: ws://matrix-adapter:8081/ws
+      ADAPTER_SERVICE_TOKEN: poc-shared-service-token
+    depends_on:
+      - matrix-adapter
+    ports:
+      - "8080:8080"
+    restart: unless-stopped

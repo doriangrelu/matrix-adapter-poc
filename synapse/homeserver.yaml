@@ -1,0 +1,64 @@
+# POC configuration: HTTP only, SQLite, open registration on the local network.
+# Copied over the generated file by scripts/init-synapse.ps1 so that the generated
+# signing key and log config are kept.
+server_name: "localhost"
+pid_file: /data/homeserver.pid
+public_baseurl: http://localhost:8008/
+
+listeners:
+  - port: 8008
+    tls: false
+    type: http
+    x_forwarded: true
+    bind_addresses: ['0.0.0.0']
+    resources:
+      - names: [client]
+        compress: false
+
+database:
+  name: sqlite3
+  args:
+    database: /data/homeserver.db
+
+log_config: "/data/localhost.log.config"
+media_store_path: /data/media_store
+signing_key_path: "/data/localhost.signing.key"
+
+report_stats: false
+suppress_key_server_warning: true
+trusted_key_servers:
+  - server_name: "matrix.org"
+
+# The adapter creates the POC accounts on its own at boot.
+enable_registration: true
+enable_registration_without_verification: true
+
+# POC secrets, obviously to be replaced outside of a demo.
+registration_shared_secret: "poc-registration-shared-secret"
+macaroon_secret_key: "poc-macaroon-secret-key"
+form_secret: "poc-form-secret"
+
+# Rate limits relaxed: the adapter logs in and joins for every account at startup.
+rc_message:
+  per_second: 100
+  burst_count: 200
+rc_registration:
+  per_second: 100
+  burst_count: 200
+rc_login:
+  address:
+    per_second: 100
+    burst_count: 200
+  account:
+    per_second: 100
+    burst_count: 200
+  failed_attempts:
+    per_second: 100
+    burst_count: 200
+rc_joins:
+  local:
+    per_second: 100
+    burst_count: 200
+  remote:
+    per_second: 100
+    burst_count: 200
