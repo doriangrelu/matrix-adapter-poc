@@ -12,15 +12,17 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * Broadcasts the relayed messages as Server-Sent Events.
+ * Diffuse les messages relayés sous forme de Server-Sent Events.
  *
- * <p>SSE replaces what used to be a second STOMP hop between the adapter and the BFF. The traffic
- * here is one-way and service-to-service, so a broker, a handshake and a session model were pure
- * overhead: a plain HTTP stream carries the same events, and the adapter no longer depends on
- * WebSocket at all. STOMP remains where it earns its keep — between the BFF and the browsers.
+ * <p>SSE remplace ce qui était un second étage STOMP entre l'adapter et le BFF. Le trafic est ici
+ * unidirectionnel et de service à service : un broker, un handshake et un modèle de session
+ * étaient donc du pur surcoût. Un simple flux HTTP transporte les mêmes événements, et l'adapter
+ * ne dépend plus du tout de WebSocket. STOMP reste là où il est utile, entre le BFF et les
+ * navigateurs.
  *
- * <p>The list below holds live HTTP connections, not state: it is empty until a consumer connects
- * and is rebuilt on reconnection. Everything durable lives in the database or in Matrix.
+ * <p>La liste ci-dessous contient des connexions HTTP vivantes, pas de l'état : elle est vide tant
+ * qu'aucun consommateur ne s'est connecté, et se reconstruit à la reconnexion. Tout ce qui est
+ * durable vit en base ou dans Matrix.
  */
 @Component
 public class SseUserEventPublisher implements UserEventPublisherPort {
@@ -31,10 +33,11 @@ public class SseUserEventPublisher implements UserEventPublisherPort {
     private final List<SseEmitter> subscribers = new CopyOnWriteArrayList<>();
 
     /**
-     * Registers a consumer of the stream and removes it whenever the connection ends.
+     * Enregistre un consommateur du flux et le retire dès que la connexion se termine.
      *
-     * @param timeoutMillis how long the stream may stay open before the consumer must reconnect
-     * @return the emitter to hand back to the HTTP layer
+     * @param timeoutMillis la durée pendant laquelle le flux peut rester ouvert avant que le
+     *                      consommateur doive se reconnecter
+     * @return l'émetteur à rendre à la couche HTTP
      */
     public SseEmitter subscribe(long timeoutMillis) {
         SseEmitter emitter = new SseEmitter(timeoutMillis);
@@ -53,7 +56,7 @@ public class SseUserEventPublisher implements UserEventPublisherPort {
             try {
                 emitter.send(SseEmitter.event().name(EVENT_NAME).data(payload));
             } catch (IOException | IllegalStateException exception) {
-                // The consumer went away; it will reconnect and resume from its own state.
+                // Le consommateur a disparu ; il se reconnectera et reprendra depuis son propre état.
                 subscribers.remove(emitter);
                 emitter.completeWithError(exception);
             }

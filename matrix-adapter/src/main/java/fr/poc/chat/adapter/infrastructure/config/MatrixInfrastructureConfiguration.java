@@ -13,16 +13,16 @@ import org.springframework.web.client.RestClient;
 import java.time.Duration;
 
 /**
- * Binds the driven ports of the domain to their technical implementations.
+ * Relie les ports secondaires du domaine à leurs implémentations techniques.
  *
- * <p>The persistence adapters are Spring Data repositories, discovered by component scanning; only
- * the Matrix gateway and the cipher need assembling here.
+ * <p>Les adaptateurs de persistance sont des dépôts Spring Data, découverts par balayage de
+ * composants ; seuls la passerelle Matrix et le chiffrement doivent être assemblés ici.
  */
 @Configuration
 @EnableConfigurationProperties({MatrixProperties.class, AdapterProperties.class})
 public class MatrixInfrastructureConfiguration {
 
-    /** Long enough to hold a {@code /sync} long poll. */
+    /** Assez long pour tenir un long-polling {@code /sync}. */
     private static final Duration READ_TIMEOUT = Duration.ofSeconds(70);
 
     @Bean

@@ -10,20 +10,21 @@ import org.springframework.security.web.SecurityFilterChain;
 import javax.sql.DataSource;
 
 /**
- * HTTP security of the BFF: form login over the accounts stored in PostgreSQL, everything else
- * authenticated.
+ * Sécurité HTTP du BFF : authentification par formulaire sur les comptes stockés dans PostgreSQL,
+ * tout le reste exigeant une session authentifiée.
  *
- * <p>The WebSocket handshake goes through this chain too, which is how the STOMP session inherits
- * the authenticated principal. HTTP sessions themselves are kept in the database by Spring Session,
- * so nothing about a logged-in user lives in the servlet container's memory.
+ * <p>Le handshake WebSocket traverse la même chaîne de filtres : c'est ainsi que la session STOMP
+ * hérite du principal authentifié. Les sessions HTTP elles-mêmes sont conservées en base par
+ * Spring Session, de sorte que rien concernant un utilisateur connecté ne vit dans la mémoire du
+ * conteneur de servlets.
  */
 @Configuration
 public class WebSecurityConfiguration {
 
     /**
-     * @param http the chain being built
-     * @return the configured chain
-     * @throws Exception if the chain cannot be built
+     * @param http la chaîne en cours de construction
+     * @return la chaîne configurée
+     * @throws Exception si la chaîne ne peut pas être construite
      */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -38,17 +39,18 @@ public class WebSecurityConfiguration {
                 .logout(logout -> logout
                         .logoutSuccessUrl("/login?logout")
                         .permitAll())
-                // The STOMP handshake is a GET, so CSRF is not involved there; STOMP frames are
-                // secured by the authorization rules of WebSocketSecurityConfiguration.
+                // Le handshake STOMP est un GET, le CSRF n'y intervient donc pas ; les trames STOMP
+                // sont sécurisées par les règles d'autorisation de WebSocketSecurityConfiguration.
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/ws-chat/**"))
                 .build();
     }
 
     /**
-     * Accounts come from the {@code users} and {@code authorities} tables, with bcrypt passwords.
+     * Les comptes proviennent des tables {@code users} et {@code authorities}, mots de passe en
+     * bcrypt.
      *
-     * @param dataSource the shared PostgreSQL database
-     * @return the JDBC backed user store
+     * @param dataSource la base PostgreSQL partagée
+     * @return le magasin d'utilisateurs adossé à JDBC
      */
     @Bean
     public UserDetailsService userDetailsService(DataSource dataSource) {

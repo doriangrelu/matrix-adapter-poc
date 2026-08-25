@@ -19,12 +19,13 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Stream;
 
 /**
- * Consumes the Server-Sent Events stream of the adapter and hands each message to its recipient.
+ * Consomme le flux Server-Sent Events de l'adapter et remet chaque message à son destinataire.
  *
- * <p>This replaces the STOMP client the BFF used to run against the adapter. The traffic is
- * one-way and service-to-service, so a broker, a session model and a subscription protocol bought
- * nothing: reading {@code data:} lines off an HTTP response does the same job with the JDK client
- * alone. STOMP is kept where it earns its keep — between this service and the browsers.
+ * <p>Remplace le client STOMP que le BFF faisait tourner contre l'adapter. Le trafic est
+ * unidirectionnel et de service à service : un broker, un modèle de session et un protocole
+ * d'abonnement n'apportaient rien. Lire les lignes {@code data:} d'une réponse HTTP fait le même
+ * travail avec le seul client du JDK. STOMP est conservé là où il est utile, entre ce service et
+ * les navigateurs.
  */
 @Component
 public class AdapterEventStreamSubscriber implements ApplicationRunner {
@@ -37,8 +38,8 @@ public class AdapterEventStreamSubscriber implements ApplicationRunner {
     private final ChatAdapterProperties properties;
     private final DeliverIncomingMessageUseCase deliverIncomingMessage;
     private final ObjectMapper objectMapper;
-    // HTTP/1.1 is pinned: SSE is a long-lived chunked response, and the default HTTP/2
-    // negotiation buys nothing here while adding an upgrade round trip to every reconnection.
+    // HTTP/1.1 est imposé : SSE est une réponse longue en chunked, et la négociation HTTP/2 par
+    // défaut n'apporte rien ici tout en ajoutant un aller-retour à chaque reconnexion.
     private final HttpClient httpClient = HttpClient.newBuilder()
             .version(HttpClient.Version.HTTP_1_1)
             .connectTimeout(Duration.ofSeconds(5))
@@ -48,9 +49,9 @@ public class AdapterEventStreamSubscriber implements ApplicationRunner {
     private Thread streamThread;
 
     /**
-     * @param properties             where the adapter lives and how to authenticate to it
-     * @param deliverIncomingMessage what to do with every message received
-     * @param objectMapper           deserialises the event payloads
+     * @param properties             où se trouve l'adapter et comment s'authentifier auprès de lui
+     * @param deliverIncomingMessage ce qu'il faut faire de chaque message reçu
+     * @param objectMapper           désérialise les événements
      */
     public AdapterEventStreamSubscriber(ChatAdapterProperties properties,
                                         DeliverIncomingMessageUseCase deliverIncomingMessage,
@@ -61,10 +62,10 @@ public class AdapterEventStreamSubscriber implements ApplicationRunner {
     }
 
     /**
-     * Starts consuming on a daemon thread, so an adapter that is slow to boot never delays the
-     * readiness of the BFF.
+     * Démarre la consommation sur un fil démon, afin qu'un adapter lent à démarrer ne retarde
+     * jamais la disponibilité du BFF.
      *
-     * @param args the application arguments, unused
+     * @param args les arguments de l'application, inutilisés
      */
     @Override
     public void run(ApplicationArguments args) {
@@ -74,8 +75,8 @@ public class AdapterEventStreamSubscriber implements ApplicationRunner {
     }
 
     /**
-     * Reconnects for as long as the service runs: the stream expires on purpose, and the adapter
-     * may restart under us.
+     * Se reconnecte tant que le service tourne : le flux expire volontairement, et l'adapter peut
+     * redémarrer sous nos pieds.
      */
     private void consumeForever() {
         while (running.get()) {
@@ -132,7 +133,8 @@ public class AdapterEventStreamSubscriber implements ApplicationRunner {
     }
 
     /**
-     * Stops consuming on shutdown instead of letting the reconnection loop fight the shutdown.
+     * Cesse de consommer à l'arrêt, plutôt que de laisser la boucle de reconnexion lutter contre
+     * l'extinction.
      */
     @PreDestroy
     public void stop() {

@@ -1,14 +1,14 @@
 package fr.poc.chat.adapter.domain.model;
 
 /**
- * Fully qualified Matrix user identifier, e.g. {@code @alice:localhost}.
+ * Identifiant Matrix pleinement qualifié d'un utilisateur, par exemple {@code @alice:localhost}.
  *
- * @param value the identifier as the homeserver spells it, localpart and domain included
+ * @param value l'identifiant tel que l'écrit le homeserver, partie locale et domaine compris
  */
 public record MatrixUserId(String value) {
 
     /**
-     * @throws IllegalArgumentException if the identifier is blank
+     * @throws IllegalArgumentException si l'identifiant est vide
      */
     public MatrixUserId {
         if (value == null || value.isBlank()) {
@@ -17,12 +17,12 @@ public record MatrixUserId(String value) {
     }
 
     /**
-     * Returns the part identifying the user inside its homeserver, without the leading
-     * {@code @} nor the domain: {@code @alice:localhost} yields {@code alice}.
+     * Renvoie la partie qui identifie l'utilisateur au sein de son homeserver, sans le {@code @}
+     * initial ni le domaine : {@code @alice:localhost} donne {@code alice}.
      *
-     * <p>That localpart is the only identity the BFF and the browsers ever manipulate.
+     * <p>Cette partie locale est la seule identité que manipulent le BFF et les navigateurs.
      *
-     * @return the localpart of this identifier
+     * @return la partie locale de cet identifiant
      */
     public String localpart() {
         int separator = value.indexOf(':');

@@ -7,23 +7,23 @@ import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
 
 /**
- * STOMP endpoint offered to the browsers.
+ * Point d'entrée STOMP offert aux navigateurs.
  */
 @Configuration
 @EnableWebSocketMessageBroker
 public class ChatWebSocketConfiguration implements WebSocketMessageBrokerConfigurer {
 
-    /** Path of the WebSocket handshake; it goes through the Spring Security filter chain. */
+    /** Chemin du handshake WebSocket ; il traverse la chaîne de filtres Spring Security. */
     public static final String ENDPOINT = "/ws-chat";
 
-    /** Prefix of the destinations routed to {@code @MessageMapping} methods. */
+    /** Préfixe des destinations routées vers les méthodes {@code @MessageMapping}. */
     public static final String APPLICATION_PREFIX = "/app";
 
     /**
-     * Publishes {@code /ws-chat}, without SockJS: a native WebSocket is enough for the browsers
-     * this POC targets, and it keeps the handshake a plain, session-authenticated GET.
+     * Publie {@code /ws-chat}, sans SockJS : un WebSocket natif suffit aux navigateurs visés par ce
+     * POC, et le handshake reste un simple GET authentifié par session.
      *
-     * @param registry the endpoint registry
+     * @param registry le registre des points d'entrée
      */
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
@@ -31,9 +31,9 @@ public class ChatWebSocketConfiguration implements WebSocketMessageBrokerConfigu
     }
 
     /**
-     * {@code /topic} carries the broadcast conversation, {@code /queue} the per-user errors.
+     * {@code /topic} porte les diffusions, {@code /queue} les messages et erreurs par utilisateur.
      *
-     * @param registry the broker registry
+     * @param registry le registre du broker
      */
     @Override
     public void configureMessageBroker(MessageBrokerRegistry registry) {

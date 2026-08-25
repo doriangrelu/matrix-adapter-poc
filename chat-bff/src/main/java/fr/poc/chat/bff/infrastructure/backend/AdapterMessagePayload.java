@@ -6,19 +6,19 @@ import fr.poc.chat.bff.domain.model.ChatMessageView;
 import java.time.Instant;
 
 /**
- * Wire format shared by the REST responses and the event stream of the adapter.
+ * Format de transport partagé par les réponses REST et le flux d'événements de l'adapter.
  *
- * <p>It is the anti-corruption boundary of the BFF: the Matrix flavoured fields stop here, and
- * {@link #toDomain()} keeps only what the front-end needs.
+ * <p>C'est la frontière anti-corruption du BFF : les champs teintés de Matrix s'arrêtent ici, et
+ * {@link #toDomain()} ne conserve que ce dont le front-end a besoin.
  *
- * @param recipient       the user whose timeline the message came out of; only set on stream
- *                        events, {@code null} on REST responses
- * @param eventId         identifier assigned by the chat backend
- * @param roomId          conversation the message belongs to
- * @param sender          fully qualified Matrix identity, ignored by the BFF
- * @param senderLocalpart the user name of the author
- * @param body            the clear text
- * @param sentAt          epoch milliseconds at which the backend recorded it
+ * @param recipient       l'utilisateur de la timeline duquel le message provient ; renseigné
+ *                        uniquement sur les événements du flux, {@code null} sur les réponses REST
+ * @param eventId         l'identifiant attribué par le backend de chat
+ * @param roomId          la conversation à laquelle appartient le message
+ * @param sender          l'identité Matrix pleinement qualifiée, ignorée par le BFF
+ * @param senderLocalpart le nom d'utilisateur de l'auteur
+ * @param body            le texte en clair
+ * @param sentAt          la date, en millisecondes depuis l'epoch, à laquelle le backend l'a enregistré
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record AdapterMessagePayload(String recipient,
@@ -30,7 +30,7 @@ public record AdapterMessagePayload(String recipient,
                                     long sentAt) {
 
     /**
-     * @return the same message expressed in the BFF's own model
+     * @return le même message exprimé dans le modèle propre au BFF
      */
     public ChatMessageView toDomain() {
         return new ChatMessageView(eventId, roomId, senderLocalpart, body, Instant.ofEpochMilli(sentAt));

@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Wires the application layer of the BFF; use cases stay plain Java objects.
+ * Assemble la couche applicative du BFF ; les use cases restent de simples objets Java.
  */
 @Configuration
 public class BffApplicationLayerConfiguration {

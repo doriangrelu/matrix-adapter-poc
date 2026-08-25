@@ -1,6 +1,5 @@
 /**
- * Failures the domain is able to describe by itself; the presentation layer translates them
- * into transport semantics.
+ * Échecs que le domaine sait décrire par lui-même ; la couche de présentation les traduit ensuite
+ * en sémantique de transport.
  */
 package fr.poc.chat.adapter.domain.exception;
-

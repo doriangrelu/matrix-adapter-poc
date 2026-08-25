@@ -6,22 +6,22 @@ import fr.poc.chat.bff.presentation.ws.dto.ChatMessagePayload;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 
 /**
- * Pushes messages to the browsers of one user over the STOMP broker of the BFF.
+ * Pousse les messages vers les navigateurs d'un utilisateur, par le broker STOMP du BFF.
  *
- * <p>Delivery goes through Spring's user destinations: the message is written to
- * {@code /user/queue/messages}, which Spring resolves to the sessions of that user alone. No
- * per-room topic, and therefore no per-room subscription to authorize — a browser subscribes once
- * and receives every conversation it is entitled to.
+ * <p>La remise passe par les destinations utilisateur de Spring : le message est écrit sur
+ * {@code /user/queue/messages}, que Spring résout vers les seules sessions de cet utilisateur.
+ * Aucun sujet par salon, et donc aucun abonnement par salon à autoriser — un navigateur s'abonne
+ * une fois et reçoit toutes les conversations auxquelles il a droit.
  */
 public class SimpMessagingChatPush implements ChatPushPort {
 
-    /** Destination the browsers subscribe to, resolved per user by Spring. */
+    /** Destination à laquelle s'abonnent les navigateurs, résolue par utilisateur par Spring. */
     public static final String USER_MESSAGES_QUEUE = "/queue/messages";
 
     private final SimpMessagingTemplate messagingTemplate;
 
     /**
-     * @param messagingTemplate the STOMP broker serving the browsers
+     * @param messagingTemplate le broker STOMP qui sert les navigateurs
      */
     public SimpMessagingChatPush(SimpMessagingTemplate messagingTemplate) {
         this.messagingTemplate = messagingTemplate;

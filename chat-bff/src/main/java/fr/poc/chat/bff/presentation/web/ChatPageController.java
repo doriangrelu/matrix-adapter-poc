@@ -20,8 +20,8 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Serves the Thymeleaf pages. Nothing but presentation happens here: the state of the page comes
- * from a single use case, and the two forms delegate to another one.
+ * Sert les pages Thymeleaf. Rien d'autre que de la présentation n'a lieu ici : l'état de la page
+ * provient d'un unique use case, et les deux formulaires en délèguent un autre.
  */
 @Controller
 public class ChatPageController {
@@ -32,8 +32,8 @@ public class ChatPageController {
     private final OpenConversationUseCase openConversation;
 
     /**
-     * @param loadWorkspace    gathers everything the chat page displays
-     * @param openConversation creates conversations and issues invitations
+     * @param loadWorkspace    rassemble tout ce qu'affiche la page de chat
+     * @param openConversation crée les conversations et émet les invitations
      */
     public ChatPageController(LoadWorkspaceUseCase loadWorkspace, OpenConversationUseCase openConversation) {
         this.loadWorkspace = loadWorkspace;
@@ -41,9 +41,9 @@ public class ChatPageController {
     }
 
     /**
-     * {@code GET /login} — renders the form Spring Security posts to.
+     * {@code GET /login} — rend le formulaire auquel Spring Security soumet la connexion.
      *
-     * @return the login view
+     * @return la vue de connexion
      */
     @GetMapping("/login")
     public String login() {
@@ -51,15 +51,15 @@ public class ChatPageController {
     }
 
     /**
-     * {@code GET /} and {@code GET /chat} — renders the conversations of the authenticated user.
+     * {@code GET /} et {@code GET /chat} — rend les conversations de l'utilisateur authentifié.
      *
-     * <p>A backend that is not ready yet is not an error for this page: it renders empty with a
-     * warning, and the browser's STOMP client fills it in as soon as messages start flowing.
+     * <p>Un backend pas encore prêt n'est pas une erreur pour cette page : elle s'affiche vide avec
+     * un avertissement, et le client STOMP du navigateur la remplit dès que les messages arrivent.
      *
-     * @param principal the authenticated user, guaranteed by the security chain
-     * @param roomId    the conversation to open, or {@code null} to take the first one
-     * @param model     the model handed over to Thymeleaf
-     * @return the chat view
+     * @param principal l'utilisateur authentifié, garanti par la chaîne de sécurité
+     * @param roomId    la conversation à ouvrir, ou {@code null} pour prendre la première
+     * @param model     le modèle confié à Thymeleaf
+     * @return la vue de chat
      */
     @GetMapping({"/", "/chat"})
     public String chat(Principal principal,
@@ -75,7 +75,7 @@ public class ChatPageController {
                     .map(message -> MessageLine.from(message, currentUser))
                     .toList());
         } catch (RuntimeException exception) {
-            // Matrix may still be provisioning, or the link may point at a room left since.
+            // Matrix peut être encore en cours de provisionnement, ou le lien viser un salon quitté.
             LOGGER.warn("Workspace not available: {}", exception.getMessage());
             model.addAttribute("rooms", List.<ChatRoomView>of());
             model.addAttribute("selected", null);
@@ -87,13 +87,13 @@ public class ChatPageController {
     }
 
     /**
-     * {@code POST /rooms} — creates a conversation and opens it.
+     * {@code POST /rooms} — crée une conversation et l'ouvre.
      *
-     * @param principal  the authenticated creator
-     * @param name       display name of the conversation
-     * @param invitees   comma separated user names to invite, may be empty
-     * @param attributes carries the error message across the redirect
-     * @return a redirect to the newly created conversation
+     * @param principal  le créateur authentifié
+     * @param name       le nom affiché de la conversation
+     * @param invitees   les noms d'utilisateurs à inviter, séparés par des virgules, éventuellement vide
+     * @param attributes porte le message d'erreur au travers de la redirection
+     * @return une redirection vers la conversation nouvellement créée
      */
     @PostMapping("/rooms")
     public String createRoom(Principal principal,
@@ -111,13 +111,13 @@ public class ChatPageController {
     }
 
     /**
-     * {@code POST /rooms/invite} — brings a user into an existing conversation.
+     * {@code POST /rooms/invite} — fait entrer un utilisateur dans une conversation existante.
      *
-     * @param principal  the authenticated inviter
-     * @param roomId     the conversation to invite into
-     * @param invitee    the user name being invited
-     * @param attributes carries the error message across the redirect
-     * @return a redirect to the same conversation
+     * @param principal  celui qui invite, authentifié
+     * @param roomId     la conversation dans laquelle inviter
+     * @param invitee    le nom d'utilisateur invité
+     * @param attributes porte le message d'erreur au travers de la redirection
+     * @return une redirection vers la même conversation
      */
     @PostMapping("/rooms/invite")
     public String invite(Principal principal,

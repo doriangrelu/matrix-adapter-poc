@@ -1,10 +1,9 @@
 /**
- * Backend For Frontend of the POC: it renders the Thymeleaf chat, authenticates the end users and
- * exposes the STOMP endpoint the browsers talk to.
+ * Backend For Frontend du POC : il rend le chat en Thymeleaf, authentifie les utilisateurs finaux
+ * et expose le point d'entrée STOMP auquel parlent les navigateurs.
  *
- * <p>It holds no chat logic of its own: everything is delegated to the adapter micro-service
- * through the {@code ChatBackendPort}. The layering mirrors the adapter's, dependencies pointing
- * inwards towards the domain.
+ * <p>Il ne porte aucune logique de chat propre : tout est délégué au micro-service adapter au
+ * travers du {@code ChatBackendPort}. Le découpage reflète celui de l'adapter, les dépendances
+ * pointant vers l'intérieur, c'est-à-dire vers le domaine.
  */
 package fr.poc.chat.bff;
-

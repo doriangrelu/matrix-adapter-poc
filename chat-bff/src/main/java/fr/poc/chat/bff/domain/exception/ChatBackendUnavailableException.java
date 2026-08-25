@@ -1,23 +1,23 @@
 package fr.poc.chat.bff.domain.exception;
 
 /**
- * The chat backend could not be reached, or is not ready yet.
+ * Le backend de chat n'a pas pu être joint, ou n'est pas encore prêt.
  *
- * <p>This is expected during the first seconds of a {@code docker compose up}, while Synapse is
- * still starting: the chat page catches it and stays usable rather than failing.
+ * <p>C'est attendu pendant les premières secondes d'un {@code docker compose up}, tant que Synapse
+ * démarre : la page de chat l'intercepte et reste utilisable au lieu d'échouer.
  */
 public class ChatBackendUnavailableException extends RuntimeException {
 
     /**
-     * @param message what could not be done
+     * @param message ce qui n'a pas pu être fait
      */
     public ChatBackendUnavailableException(String message) {
         super(message);
     }
 
     /**
-     * @param message what could not be done
-     * @param cause   the underlying transport failure
+     * @param message ce qui n'a pas pu être fait
+     * @param cause   l'échec de transport sous-jacent
      */
     public ChatBackendUnavailableException(String message, Throwable cause) {
         super(message, cause);

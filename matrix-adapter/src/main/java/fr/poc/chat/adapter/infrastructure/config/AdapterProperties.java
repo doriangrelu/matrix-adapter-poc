@@ -3,23 +3,24 @@ package fr.poc.chat.adapter.infrastructure.config;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * Adapter specific settings: the shared secret protecting it from the outside world, the key used
- * to encrypt message bodies, and the lifetime of the outbound event stream.
+ * Réglages propres à l'adapter : le secret partagé qui le protège de l'extérieur, la clé utilisée
+ * pour chiffrer les corps de messages, et la durée de vie du flux d'événements sortant.
  *
- * @param serviceToken    the secret every caller must present on the API and on the event stream
- * @param streamTimeoutMs how long an event stream stays open before the consumer must reconnect
- * @param crypto          the message encryption settings
+ * @param serviceToken    le secret que tout appelant doit présenter, sur l'API comme sur le flux
+ * @param streamTimeoutMs la durée pendant laquelle un flux reste ouvert avant que le consommateur
+ *                        doive se reconnecter
+ * @param crypto          les réglages de chiffrement des messages
  */
 @ConfigurationProperties(prefix = "adapter")
 public record AdapterProperties(String serviceToken, long streamTimeoutMs, Crypto crypto) {
 
     /**
-     * Message encryption settings.
+     * Réglages de chiffrement des messages.
      *
-     * <p>Rotating the key makes every already stored body unreadable: a real deployment would need
-     * a key identifier in the wire format and a re-encryption plan.
+     * <p>Changer la clé rend illisible tout corps déjà stocké : un déploiement réel aurait besoin
+     * d'un identifiant de clé dans le format de transport et d'un plan de re-chiffrement.
      *
-     * @param key the AES key, 32 bytes, base64 encoded
+     * @param key la clé AES, 32 octets, encodée en base64
      */
     public record Crypto(String key) {
     }

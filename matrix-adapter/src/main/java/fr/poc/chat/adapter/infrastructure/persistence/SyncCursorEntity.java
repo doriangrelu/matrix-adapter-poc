@@ -6,7 +6,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 /**
- * How far the relay loop of one user has drained their Matrix timeline.
+ * Jusqu'où la boucle de relais d'un utilisateur a drainé sa timeline Matrix.
  */
 @Entity
 @Table(name = "sync_cursor")
@@ -19,13 +19,13 @@ public class SyncCursorEntity {
     @Column(name = "next_batch", nullable = false, length = 512)
     private String nextBatch;
 
-    /** Required by JPA. */
+    /** Requis par JPA. */
     protected SyncCursorEntity() {
     }
 
     /**
-     * @param localpart the chat user whose timeline is drained
-     * @param nextBatch the cursor to resume from
+     * @param localpart l'utilisateur du chat dont la timeline est drainée
+     * @param nextBatch le curseur à partir duquel reprendre
      */
     public SyncCursorEntity(String localpart, String nextBatch) {
         this.localpart = localpart;
@@ -33,21 +33,21 @@ public class SyncCursorEntity {
     }
 
     /**
-     * @return the Matrix localpart, primary key of the table
+     * @return la partie locale Matrix, clé primaire de la table
      */
     public String getLocalpart() {
         return localpart;
     }
 
     /**
-     * @return the cursor to resume from
+     * @return le curseur à partir duquel reprendre
      */
     public String getNextBatch() {
         return nextBatch;
     }
 
     /**
-     * @param nextBatch the cursor returned by the latest sync round
+     * @param nextBatch le curseur renvoyé par le dernier tour de synchronisation
      */
     public void setNextBatch(String nextBatch) {
         this.nextBatch = nextBatch;

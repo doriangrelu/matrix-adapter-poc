@@ -1,16 +1,16 @@
 package fr.poc.chat.adapter.application.usecase;
 
 /**
- * Intent to publish a message, as handed over to {@link SendMessageUseCase}.
+ * Intention de publier un message, telle qu'elle est transmise à {@link SendMessageUseCase}.
  *
- * @param authorLocalpart the chat user on whose behalf the adapter talks to Matrix
- * @param roomId          the conversation to publish in
- * @param body            the clear text typed by the user
+ * @param authorLocalpart l'utilisateur du chat au nom duquel l'adapter s'adresse à Matrix
+ * @param roomId          la conversation dans laquelle publier
+ * @param body            le texte en clair saisi par l'utilisateur
  */
 public record SendMessageCommand(String authorLocalpart, String roomId, String body) {
 
     /**
-     * @throws IllegalArgumentException if the author or the room is missing, or the body is blank
+     * @throws IllegalArgumentException si l'auteur ou le salon manque, ou si le corps est vide
      */
     public SendMessageCommand {
         if (authorLocalpart == null || authorLocalpart.isBlank()) {

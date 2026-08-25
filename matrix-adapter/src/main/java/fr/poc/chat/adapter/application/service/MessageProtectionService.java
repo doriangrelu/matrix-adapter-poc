@@ -5,44 +5,45 @@ import fr.poc.chat.adapter.domain.model.RoomEvent;
 import fr.poc.chat.adapter.domain.port.MessageCipherPort;
 
 /**
- * Application service: turns clear text into what is stored on the homeserver, and back.
+ * Service applicatif : transforme le texte en clair en ce qui est stocké sur le homeserver, et
+ * inversement.
  *
- * <p>It is the single crossing point between the two representations of a message
- * ({@link ChatMessage} in clear, {@link RoomEvent} as stored), which is what makes it possible to
- * state that nothing reaches Synapse unencrypted.
+ * <p>C'est l'unique point de passage entre les deux représentations d'un message
+ * ({@link ChatMessage} en clair, {@link RoomEvent} tel que stocké), ce qui permet d'affirmer que
+ * rien n'atteint Synapse en clair.
  *
- * <p>Shared by the send, history and relay use cases, hence an application service rather than a
- * use case calling another one.
+ * <p>Partagé par les use cases d'envoi, d'historique et de relais : d'où un service applicatif
+ * plutôt qu'un use case appelant un autre use case.
  */
 public class MessageProtectionService {
 
     private final MessageCipherPort cipher;
 
     /**
-     * @param cipher the server-side cipher to apply
+     * @param cipher le chiffrement côté serveur à appliquer
      */
     public MessageProtectionService(MessageCipherPort cipher) {
         this.cipher = cipher;
     }
 
     /**
-     * Prepares a body for the homeserver.
+     * Prépare un corps à destination du homeserver.
      *
-     * @param clearText the text the user typed
-     * @return the ciphertext to hand over to the Matrix gateway
+     * @param clearText le texte saisi par l'utilisateur
+     * @return le chiffré à confier à la passerelle Matrix
      */
     public String protect(String clearText) {
         return cipher.encrypt(clearText);
     }
 
     /**
-     * Reveals an event coming back from the homeserver.
+     * Révèle un événement qui revient du homeserver.
      *
-     * <p>Bodies that were not produced by this cipher are passed through untouched, so a room
-     * containing older or foreign messages stays readable.
+     * <p>Les corps qui n'ont pas été produits par ce chiffrement sont transmis tels quels, afin
+     * qu'un salon contenant des messages anciens ou étrangers reste lisible.
      *
-     * @param event the event as stored on the homeserver
-     * @return the same message with its body in clear text
+     * @param event l'événement tel qu'il est stocké sur le homeserver
+     * @return le même message, corps en clair
      */
     public ChatMessage reveal(RoomEvent event) {
         String stored = event.storedBody();

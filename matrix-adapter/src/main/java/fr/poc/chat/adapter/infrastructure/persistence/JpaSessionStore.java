@@ -9,8 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
 /**
- * Keeps the Matrix sessions in the database, so that the adapter reuses the same encryption proxy
- * device across restarts and stays able to read what was exchanged before.
+ * Conserve les sessions Matrix en base, afin que l'adapter réutilise la même identité de session
+ * d'un redémarrage à l'autre au lieu d'en créer une nouvelle à chaque fois.
  */
 @Repository
 @Transactional
@@ -19,7 +19,7 @@ public class JpaSessionStore implements SessionStorePort {
     private final MatrixSessionJpaRepository repository;
 
     /**
-     * @param repository Spring Data access to the {@code matrix_session} table
+     * @param repository l'accès Spring Data à la table {@code matrix_session}
      */
     public JpaSessionStore(MatrixSessionJpaRepository repository) {
         this.repository = repository;

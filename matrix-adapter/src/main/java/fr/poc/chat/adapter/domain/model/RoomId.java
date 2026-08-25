@@ -1,17 +1,17 @@
 package fr.poc.chat.adapter.domain.model;
 
 /**
- * Internal Matrix room identifier, e.g. {@code !AbCdEf:localhost}.
+ * Identifiant interne d'un salon Matrix, par exemple {@code !AbCdEf:localhost}.
  *
- * <p>It is opaque and assigned by the homeserver: the human readable alias
- * ({@code #poc-chat:localhost}) only exists to look it up once, at provisioning time.
+ * <p>Il est opaque et attribué par le homeserver : le nom lisible du salon vit dans son état
+ * Matrix, jamais dans cet identifiant.
  *
- * @param value the identifier as the homeserver assigned it
+ * @param value l'identifiant tel que le homeserver l'a attribué
  */
 public record RoomId(String value) {
 
     /**
-     * @throws IllegalArgumentException if the identifier is blank
+     * @throws IllegalArgumentException si l'identifiant est vide
      */
     public RoomId {
         if (value == null || value.isBlank()) {

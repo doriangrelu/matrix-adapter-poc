@@ -6,6 +6,10 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+/**
+ * Vérifie que le chiffrement côté serveur tient ses promesses : aller-retour fidèle, chiffrés
+ * distincts pour un même texte, et refus d'un contenu altéré.
+ */
 class AesGcmMessageCipherTest {
 
     private static final String KEY = "cG9jLW1hdHJpeC1hZGFwdGVyLWRlbW8ta2V5LTMyISE=";

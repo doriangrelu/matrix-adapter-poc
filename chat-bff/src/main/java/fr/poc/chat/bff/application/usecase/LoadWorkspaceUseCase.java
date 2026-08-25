@@ -10,11 +10,11 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Loads what has to be rendered when a user opens the chat: their conversations, the one they are
- * looking at, and its history.
+ * Charge tout ce qu'il faut afficher lorsqu'un utilisateur ouvre le chat : ses conversations,
+ * celle qu'il regarde, et son historique.
  *
- * <p>Gathering all of it in one call is precisely what a BFF is for — the page is served complete,
- * and the browser only opens its STOMP connection afterwards to receive what happens next.
+ * <p>Tout rassembler en un seul appel est précisément la raison d'être d'un BFF : la page est
+ * servie complète, et le navigateur n'ouvre sa connexion STOMP qu'ensuite, pour recevoir la suite.
  */
 public class LoadWorkspaceUseCase {
 
@@ -23,9 +23,9 @@ public class LoadWorkspaceUseCase {
     private final int historySize;
 
     /**
-     * @param backend     the chat backend to read from
-     * @param userRooms   resolves the conversations of the user
-     * @param historySize how many past messages to display
+     * @param backend     le backend de chat à interroger
+     * @param userRooms   résout les conversations de l'utilisateur
+     * @param historySize le nombre de messages passés à afficher
      */
     public LoadWorkspaceUseCase(ChatBackendPort backend, UserRoomsService userRooms, int historySize) {
         this.backend = backend;
@@ -34,10 +34,10 @@ public class LoadWorkspaceUseCase {
     }
 
     /**
-     * @param chatUser       the authenticated user opening the page
-     * @param requestedRoom  the conversation asked for, {@code null} to take the first one
-     * @return the state of the page
-     * @throws ChatBackendUnavailableException if the backend is not ready yet
+     * @param chatUser      l'utilisateur authentifié qui ouvre la page
+     * @param requestedRoom la conversation demandée, {@code null} pour prendre la première
+     * @return l'état de la page
+     * @throws ChatBackendUnavailableException si le backend n'est pas encore prêt
      */
     public Workspace handle(String chatUser, String requestedRoom) {
         List<ChatRoomView> rooms = userRooms.roomsOf(chatUser);
@@ -49,11 +49,11 @@ public class LoadWorkspaceUseCase {
     }
 
     /**
-     * The state of the chat page at load time.
+     * L'état de la page de chat au moment du chargement.
      *
-     * @param rooms    every conversation of the user, ordered by name
-     * @param selected the conversation being displayed, {@code null} when the user has none yet
-     * @param messages the history of the selected conversation, oldest first
+     * @param rooms    toutes les conversations de l'utilisateur, triées par nom
+     * @param selected la conversation affichée, {@code null} quand l'utilisateur n'en a encore aucune
+     * @param messages l'historique de la conversation affichée, du plus ancien au plus récent
      */
     public record Workspace(List<ChatRoomView> rooms, ChatRoomView selected, List<ChatMessageView> messages) {
     }

@@ -3,17 +3,17 @@ package fr.poc.chat.adapter.presentation.rest.dto;
 import fr.poc.chat.adapter.domain.model.ChatMessage;
 
 /**
- * A message as returned by the REST API, in clear text.
+ * Un message tel que le renvoie l'API REST, en clair.
  *
- * <p>Both the fully qualified sender and its localpart are exposed: callers display the latter and
- * never have to parse a Matrix identifier themselves.
+ * <p>L'auteur est exposé sous ses deux formes : les appelants affichent la partie locale et n'ont
+ * jamais à analyser eux-mêmes un identifiant Matrix.
  *
- * @param eventId         identifier assigned by the homeserver
- * @param roomId          conversation the message belongs to
- * @param sender          fully qualified Matrix identity, e.g. {@code @alice:localhost}
- * @param senderLocalpart the same identity reduced to {@code alice}
- * @param body            the clear text
- * @param sentAt          epoch milliseconds at which the homeserver recorded it
+ * @param eventId         l'identifiant attribué par le homeserver
+ * @param roomId          la conversation à laquelle appartient le message
+ * @param sender          l'identité Matrix pleinement qualifiée, par exemple {@code @alice:localhost}
+ * @param senderLocalpart la même identité réduite à {@code alice}
+ * @param body            le texte en clair
+ * @param sentAt          la date, en millisecondes depuis l'epoch, à laquelle le homeserver l'a enregistré
  */
 public record ChatMessageResponse(String eventId,
                                   String roomId,
@@ -23,8 +23,8 @@ public record ChatMessageResponse(String eventId,
                                   long sentAt) {
 
     /**
-     * @param message the domain message to expose
-     * @return its wire representation
+     * @param message le message du domaine à exposer
+     * @return sa représentation de transport
      */
     public static ChatMessageResponse from(ChatMessage message) {
         return new ChatMessageResponse(

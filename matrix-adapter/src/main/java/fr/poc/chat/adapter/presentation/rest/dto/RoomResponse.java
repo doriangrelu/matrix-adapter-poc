@@ -3,16 +3,16 @@ package fr.poc.chat.adapter.presentation.rest.dto;
 import fr.poc.chat.adapter.domain.model.ChatRoom;
 
 /**
- * A conversation as returned by the REST API.
+ * Une conversation telle que la renvoie l'API REST.
  *
- * @param roomId identifier assigned by the homeserver
- * @param name   display name of the room
+ * @param roomId l'identifiant attribué par le homeserver
+ * @param name   le nom affiché du salon
  */
 public record RoomResponse(String roomId, String name) {
 
     /**
-     * @param room the domain room to expose
-     * @return its wire representation
+     * @param room le salon du domaine à exposer
+     * @return sa représentation de transport
      */
     public static RoomResponse from(ChatRoom room) {
         return new RoomResponse(room.id().value(), room.name());

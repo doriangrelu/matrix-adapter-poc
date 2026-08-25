@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Reads the chat users from the database.
+ * Lit les utilisateurs du chat depuis la base de données.
  */
 @Repository
 @Transactional(readOnly = true)
@@ -19,7 +19,7 @@ public class JpaChatUserDirectory implements ChatUserDirectoryPort {
     private final ChatUserJpaRepository repository;
 
     /**
-     * @param repository Spring Data access to the {@code chat_user} table
+     * @param repository l'accès Spring Data à la table {@code chat_user}
      */
     public JpaChatUserDirectory(ChatUserJpaRepository repository) {
         this.repository = repository;

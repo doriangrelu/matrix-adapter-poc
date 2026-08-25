@@ -12,29 +12,29 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 
 /**
- * The adapter is an internal micro-service: only callers holding the shared service token may
- * reach its API. End user authentication is the responsibility of the BFF.
+ * L'adapter est un micro-service interne : seuls les appelants détenant le secret de service
+ * partagé peuvent atteindre son API. L'authentification de l'utilisateur final relève du BFF.
  */
 @Component
 public class ServiceTokenAuthenticationFilter extends OncePerRequestFilter {
 
-    /** Header carrying the shared secret, on HTTP as well as on STOMP CONNECT. */
+    /** En-tête portant le secret partagé. */
     public static final String SERVICE_TOKEN_HEADER = "X-Service-Token";
 
     private final String expectedToken;
 
     /**
-     * @param properties holds the expected secret
+     * @param properties porte le secret attendu
      */
     public ServiceTokenAuthenticationFilter(AdapterProperties properties) {
         this.expectedToken = properties.serviceToken();
     }
 
     /**
-     * Only the API is protected: the WebSocket handshake has its own check on the CONNECT frame.
+     * Seule l'API est protégée.
      *
-     * @param request the incoming request
-     * @return {@code true} when the request must skip this filter
+     * @param request la requête entrante
+     * @return {@code true} lorsque la requête doit contourner ce filtre
      */
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
@@ -42,13 +42,13 @@ public class ServiceTokenAuthenticationFilter extends OncePerRequestFilter {
     }
 
     /**
-     * Rejects with {@code 401} any API call that does not present the expected secret.
+     * Rejette en {@code 401} tout appel d'API qui ne présente pas le secret attendu.
      *
-     * @param request     the incoming request
-     * @param response    the response being built
-     * @param filterChain the rest of the chain
-     * @throws ServletException if the chain fails
-     * @throws IOException      if the response cannot be written
+     * @param request     la requête entrante
+     * @param response    la réponse en cours de construction
+     * @param filterChain la suite de la chaîne
+     * @throws ServletException si la chaîne échoue
+     * @throws IOException      si la réponse ne peut pas être écrite
      */
     @Override
     protected void doFilterInternal(HttpServletRequest request,

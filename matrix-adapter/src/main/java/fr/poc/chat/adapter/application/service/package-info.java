@@ -1,8 +1,7 @@
 /**
- * Application services: the behaviour shared by several use cases.
+ * Services applicatifs : le comportement partagé par plusieurs use cases.
  *
- * <p>A use case never calls another use case. Whenever two of them need the same orchestration,
- * it is extracted here instead.
+ * <p>Un use case n'en appelle jamais un autre. Dès que deux d'entre eux ont besoin de la même
+ * orchestration, celle-ci est extraite ici.
  */
 package fr.poc.chat.adapter.application.service;
-

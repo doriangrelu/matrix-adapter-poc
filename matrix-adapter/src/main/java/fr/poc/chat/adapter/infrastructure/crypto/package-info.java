@@ -1,9 +1,9 @@
 /**
- * Server side encryption of the message bodies, with a key owned by the adapter.
+ * Chiffrement des corps de messages côté serveur, avec une clé qui appartient à l'adapter.
  *
- * <p>Matrix's own end-to-end encryption is out of reach from Java — libolm is end of life and the
- * Pantalaimon proxy that used to bridge that gap is archived — so the adapter ciphers the bodies
- * itself. The homeserver stays blind either way; the difference is that the trust boundary stops
- * at this service rather than at the user's device.
+ * <p>Le chiffrement de bout en bout propre à Matrix est hors de portée depuis Java — libolm est en
+ * fin de vie et le proxy Pantalaimon qui comblait ce manque est archivé — donc l'adapter chiffre
+ * les corps lui-même. Le homeserver reste aveugle dans les deux cas ; la différence est que la
+ * frontière de confiance s'arrête à ce service plutôt qu'à l'appareil de l'utilisateur.
  */
 package fr.poc.chat.adapter.infrastructure.crypto;

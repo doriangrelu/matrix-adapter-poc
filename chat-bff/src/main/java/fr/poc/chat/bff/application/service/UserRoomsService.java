@@ -9,42 +9,45 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Application service: answers which conversations a user has, and which one they are looking at.
+ * Service applicatif : indique quelles conversations possède un utilisateur, et laquelle il
+ * regarde.
  *
- * <p>Nothing is cached here. The room list is Matrix state: a room created by somebody else, or an
- * invitation just accepted, must show up on the next page load, which a local copy would delay or
- * contradict.
+ * <p>Rien n'est mis en cache ici. La liste des salons est un état Matrix : un salon créé par
+ * quelqu'un d'autre, ou une invitation tout juste acceptée, doit apparaître au prochain chargement
+ * de page, ce qu'une copie locale retarderait ou contredirait.
  *
- * <p>Shared by the workspace, sending and invitation use cases; since a use case must never call
- * another use case, that lookup lives here.
+ * <p>Partagé par les use cases d'espace de travail, d'envoi et d'invitation ; comme un use case ne
+ * doit jamais en appeler un autre, cette recherche vit ici.
  */
 public class UserRoomsService {
 
     private final ChatBackendPort backend;
 
     /**
-     * @param backend the chat backend that owns the rooms
+     * @param backend le backend de chat qui détient les salons
      */
     public UserRoomsService(ChatBackendPort backend) {
         this.backend = backend;
     }
 
     /**
-     * @param chatUser the authenticated user
-     * @return that user's conversations, ordered by name
-     * @throws ChatBackendUnavailableException if the backend is unreachable
+     * @param chatUser l'utilisateur authentifié
+     * @return ses conversations, triées par nom
+     * @throws ChatBackendUnavailableException si le backend est injoignable
      */
     public List<ChatRoomView> roomsOf(String chatUser) {
         return backend.rooms(chatUser);
     }
 
     /**
-     * Picks the conversation to display: the requested one, or the first available otherwise.
+     * Choisit la conversation à afficher : celle demandée, ou la première disponible sinon.
      *
-     * @param rooms    the user's conversations
-     * @param roomId   the conversation asked for, may be {@code null}
-     * @return the conversation to display, or {@link Optional#empty()} if the user has none yet
-     * @throws RoomNotFoundException if a conversation was asked for but is not one of the user's
+     * @param rooms  les conversations de l'utilisateur
+     * @param roomId la conversation demandée, éventuellement {@code null}
+     * @return la conversation à afficher, ou {@link Optional#empty()} si l'utilisateur n'en a
+     *         encore aucune
+     * @throws RoomNotFoundException si une conversation a été demandée sans faire partie des
+     *                               siennes
      */
     public Optional<ChatRoomView> select(List<ChatRoomView> rooms, String roomId) {
         if (roomId == null || roomId.isBlank()) {

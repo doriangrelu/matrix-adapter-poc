@@ -11,109 +11,112 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Driven port: everything the adapter needs from a Matrix homeserver.
+ * Port secondaire : tout ce dont l'adapter a besoin de la part d'un homeserver Matrix.
  *
- * <p>Rooms and membership are the homeserver's business, not the adapter's — this port asks, it
- * never decides. Message bodies, on the other hand, cross it already encrypted: this interface
- * knows nothing about their content.
+ * <p>Les salons et l'appartenance sont l'affaire du homeserver, pas celle de l'adapter — ce port
+ * interroge, il ne décide jamais. Les corps de messages, eux, le traversent déjà chiffrés : cette
+ * interface ne sait rien de leur contenu.
  *
- * <p>Technical failures are reported as {@link MatrixCommunicationException} so that the use cases
- * never see a transport exception.
+ * <p>Les échecs techniques sont signalés par une {@link MatrixCommunicationException}, afin que
+ * les use cases ne voient jamais d'exception de transport.
  */
 public interface MatrixGatewayPort {
 
     /**
-     * Registers a user, doing nothing if the localpart is already taken.
+     * Enregistre un utilisateur, sans rien faire si la partie locale est déjà prise.
      *
-     * @param localpart the Matrix localpart to create
-     * @param password  the password to set
-     * @throws MatrixCommunicationException if the homeserver rejects the registration for any
-     *                                      other reason than the user already existing
+     * @param localpart la partie locale Matrix à créer
+     * @param password  le mot de passe à définir
+     * @throws MatrixCommunicationException si le homeserver refuse l'enregistrement pour une autre
+     *                                      raison que l'existence préalable de l'utilisateur
      */
     void registerIfAbsent(String localpart, String password);
 
     /**
-     * Opens a session for a user.
+     * Ouvre une session pour un utilisateur.
      *
-     * @param localpart the Matrix localpart to log in as
-     * @param password  the matching password
-     * @return the opened session, or {@link Optional#empty()} if the credentials were rejected
+     * @param localpart la partie locale Matrix sous laquelle se connecter
+     * @param password  le mot de passe correspondant
+     * @return la session ouverte, ou {@link Optional#empty()} si les identifiants ont été refusés
      */
     Optional<MatrixSession> login(String localpart, String password);
 
     /**
-     * Lists the rooms the session holder has joined, with their display names.
+     * Liste les salons que le détenteur de la session a rejoints, avec leur nom affiché.
      *
-     * @param session the session to inspect
-     * @return the joined rooms, ordered by name
-     * @throws MatrixCommunicationException if the homeserver cannot be read
+     * @param session la session à inspecter
+     * @return les salons rejoints, triés par nom
+     * @throws MatrixCommunicationException si le homeserver ne peut pas être interrogé
      */
     List<ChatRoom> listJoinedRooms(MatrixSession session);
 
     /**
-     * Creates a private room and invites the given users.
+     * Crée un salon privé et y invite les utilisateurs indiqués.
      *
-     * @param session  the session creating the room
-     * @param name     the display name of the room
-     * @param invitees fully qualified Matrix identities to invite, possibly empty
-     * @return the created room
-     * @throws MatrixCommunicationException if the creation fails
+     * @param session  la session qui crée le salon
+     * @param name     le nom affiché du salon
+     * @param invitees les identités Matrix pleinement qualifiées à inviter, éventuellement aucune
+     * @return le salon créé
+     * @throws MatrixCommunicationException si la création échoue
      */
     ChatRoom createRoom(MatrixSession session, String name, List<String> invitees);
 
     /**
-     * Invites a user to a room the session holder is a member of.
+     * Invite un utilisateur dans un salon dont le détenteur de la session est membre.
      *
-     * @param session the session issuing the invitation
-     * @param roomId  the room to invite into
-     * @param userId  the fully qualified Matrix identity to invite
-     * @throws MatrixCommunicationException if the homeserver refuses the invitation
+     * @param session la session qui émet l'invitation
+     * @param roomId  le salon dans lequel inviter
+     * @param userId  l'identité Matrix pleinement qualifiée à inviter
+     * @throws MatrixCommunicationException si le homeserver refuse l'invitation
      */
     void invite(MatrixSession session, RoomId roomId, String userId);
 
     /**
-     * Makes the session holder a member of a room; joining twice is harmless.
+     * Fait entrer le détenteur de la session dans un salon ; rejoindre deux fois est sans effet.
      *
-     * @param session the session joining the room
-     * @param roomId  the room to join
-     * @throws MatrixCommunicationException if the homeserver refuses the join
+     * @param session la session qui rejoint le salon
+     * @param roomId  le salon à rejoindre
+     * @throws MatrixCommunicationException si le homeserver refuse l'entrée
      */
     void join(MatrixSession session, RoomId roomId);
 
     /**
-     * Publishes a message in a room.
+     * Publie un message dans un salon.
      *
-     * @param session       the session authoring the message
-     * @param roomId        the target room
-     * @param protectedBody the body <em>already</em> encrypted by the application layer; this port
-     *                      never ciphers anything itself
-     * @return the identifier the homeserver assigned to the created event
-     * @throws MatrixCommunicationException if the message cannot be delivered, in particular when
-     *                                      the user is not a member of the room
+     * @param session       la session qui écrit le message
+     * @param roomId        le salon visé
+     * @param protectedBody le corps <em>déjà</em> chiffré par la couche applicative ; ce port ne
+     *                      chiffre jamais rien lui-même
+     * @return l'identifiant que le homeserver a attribué à l'événement créé
+     * @throws MatrixCommunicationException si le message ne peut pas être délivré, en particulier
+     *                                      lorsque l'utilisateur n'est pas membre du salon
      */
     String sendMessage(MatrixSession session, RoomId roomId, String protectedBody);
 
     /**
-     * Returns the latest messages of a room, oldest first, with their stored (ciphered) bodies.
+     * Renvoie les derniers messages d'un salon, du plus ancien au plus récent, avec leur corps
+     * stocké, donc chiffré.
      *
-     * @param session the session reading the room
-     * @param roomId  the room to read
-     * @param limit   the maximum number of events to return
-     * @return the events, oldest first, possibly empty
-     * @throws MatrixCommunicationException if the history cannot be read
+     * @param session la session qui lit le salon
+     * @param roomId  le salon à lire
+     * @param limit   le nombre maximum d'événements à renvoyer
+     * @return les événements, du plus ancien au plus récent, éventuellement aucun
+     * @throws MatrixCommunicationException si l'historique ne peut pas être lu
      */
     List<RoomEvent> fetchHistory(MatrixSession session, RoomId roomId, int limit);
 
     /**
-     * Long-polls the homeserver for what is new in <em>every</em> room of the session holder.
-     * The call blocks until something happens or the timeout expires.
+     * Interroge le homeserver en long-polling sur ce qui est nouveau dans <em>tous</em> les salons
+     * du détenteur de la session. L'appel bloque jusqu'à ce qu'il se passe quelque chose ou que le
+     * délai expire.
      *
-     * @param session       the session draining the timeline
-     * @param since         the cursor returned by the previous round; {@code null} means "start
-     *                      from now", in which case the returned events must be discarded
-     * @param timeoutMillis how long the homeserver may hold the request open
-     * @return the new cursor, the events and the pending invitations
-     * @throws MatrixCommunicationException if the round fails
+     * @param session       la session dont la timeline est drainée
+     * @param since         le curseur renvoyé par le tour précédent ; {@code null} signifie
+     *                      « partir de maintenant », auquel cas les événements renvoyés doivent
+     *                      être ignorés
+     * @param timeoutMillis la durée pendant laquelle le homeserver peut garder la requête ouverte
+     * @return le nouveau curseur, les événements et les invitations en attente
+     * @throws MatrixCommunicationException si le tour échoue
      */
     SyncResult sync(MatrixSession session, String since, int timeoutMillis);
 }

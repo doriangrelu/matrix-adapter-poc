@@ -9,10 +9,10 @@ import fr.poc.chat.bff.domain.port.ChatBackendPort;
 import java.util.List;
 
 /**
- * Opens a new conversation, or brings somebody into an existing one.
+ * Ouvre une nouvelle conversation, ou fait entrer quelqu'un dans une conversation existante.
  *
- * <p>Both operations end up in Matrix, which owns the room and its membership; the BFF only
- * carries the intent.
+ * <p>Les deux opérations aboutissent dans Matrix, qui détient le salon et son appartenance ; le
+ * BFF ne fait que porter l'intention.
  */
 public class OpenConversationUseCase {
 
@@ -20,8 +20,8 @@ public class OpenConversationUseCase {
     private final UserRoomsService userRooms;
 
     /**
-     * @param backend   the chat backend that creates rooms and issues invitations
-     * @param userRooms checks the conversation belongs to the user before inviting into it
+     * @param backend   le backend de chat qui crée les salons et émet les invitations
+     * @param userRooms vérifie que la conversation appartient à l'utilisateur avant d'y inviter
      */
     public OpenConversationUseCase(ChatBackendPort backend, UserRoomsService userRooms) {
         this.backend = backend;
@@ -29,12 +29,12 @@ public class OpenConversationUseCase {
     }
 
     /**
-     * @param chatUser the authenticated creator
-     * @param name     display name of the conversation
-     * @param invitees user names to invite, possibly empty
-     * @return the created conversation
-     * @throws IllegalArgumentException        if the name is blank
-     * @throws ChatBackendUnavailableException if the creation fails
+     * @param chatUser le créateur authentifié
+     * @param name     le nom affiché de la conversation
+     * @param invitees les noms d'utilisateurs à inviter, éventuellement aucun
+     * @return la conversation créée
+     * @throws IllegalArgumentException        si le nom est vide
+     * @throws ChatBackendUnavailableException si la création échoue
      */
     public ChatRoomView create(String chatUser, String name, List<String> invitees) {
         if (name == null || name.isBlank()) {
@@ -44,12 +44,12 @@ public class OpenConversationUseCase {
     }
 
     /**
-     * @param chatUser the authenticated inviter
-     * @param roomId   the conversation to invite into
-     * @param invitee  the user name being invited
-     * @throws IllegalArgumentException        if no user was named
-     * @throws RoomNotFoundException           if the conversation is not one of the inviter's
-     * @throws ChatBackendUnavailableException if the invitation fails
+     * @param chatUser celui qui invite, authentifié
+     * @param roomId   la conversation dans laquelle inviter
+     * @param invitee  le nom d'utilisateur invité
+     * @throws IllegalArgumentException        si aucun utilisateur n'est désigné
+     * @throws RoomNotFoundException           si la conversation n'est pas l'une des siennes
+     * @throws ChatBackendUnavailableException si l'invitation échoue
      */
     public void invite(String chatUser, String roomId, String invitee) {
         if (invitee == null || invitee.isBlank()) {

@@ -13,11 +13,11 @@ import org.springframework.stereotype.Controller;
 import java.security.Principal;
 
 /**
- * Driving adapter for the STOMP frames coming from the browsers.
+ * Adaptateur primaire pour les trames STOMP venant des navigateurs.
  *
- * <p>The frame names the conversation, never the author: the author is the principal Spring
- * Security attached to the session, and whether that user may post in that conversation is settled
- * further down by Matrix.
+ * <p>La trame nomme la conversation, jamais l'auteur : l'auteur est le principal que Spring
+ * Security a attaché à la session, et savoir si cet utilisateur peut écrire dans cette
+ * conversation est tranché plus loin, par Matrix.
  */
 @Controller
 public class ChatStompController {
@@ -27,20 +27,20 @@ public class ChatStompController {
     private final SendChatMessageUseCase sendChatMessage;
 
     /**
-     * @param sendChatMessage forwards the message to the chat backend
+     * @param sendChatMessage transmet le message au backend de chat
      */
     public ChatStompController(SendChatMessageUseCase sendChatMessage) {
         this.sendChatMessage = sendChatMessage;
     }
 
     /**
-     * Handles {@code /app/chat.send}.
+     * Traite {@code /app/chat.send}.
      *
-     * <p>Returns nothing on purpose: the message reaches every member's browser, sender included,
-     * through the event stream once Matrix has stored it.
+     * <p>Ne renvoie volontairement rien : le message parvient au navigateur de chaque membre,
+     * expéditeur compris, par le flux d'événements, une fois que Matrix l'a stocké.
      *
-     * @param request   the conversation and the text typed by the user
-     * @param principal the authenticated author
+     * @param request   la conversation et le texte saisi par l'utilisateur
+     * @param principal l'auteur authentifié
      */
     @MessageMapping("/chat.send")
     public void send(@Payload SendMessageRequest request, Principal principal) {
@@ -48,10 +48,10 @@ public class ChatStompController {
     }
 
     /**
-     * Reports a rejected frame to its sender alone, on {@code /user/queue/errors}.
+     * Signale une trame refusée à son seul expéditeur, sur {@code /user/queue/errors}.
      *
-     * @param exception what went wrong
-     * @return the message shown to that user
+     * @param exception ce qui s'est mal passé
+     * @return le message montré à cet utilisateur
      */
     @MessageExceptionHandler
     @SendToUser("/queue/errors")

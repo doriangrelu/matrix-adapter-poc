@@ -3,17 +3,18 @@ package fr.poc.chat.bff.domain.port;
 import fr.poc.chat.bff.domain.model.ChatMessageView;
 
 /**
- * Driven port: pushes a message to one user's browsers.
+ * Port secondaire : pousse un message vers les navigateurs d'un utilisateur.
  *
- * <p>Addressing a user rather than a room is what keeps multi-room simple. The backend already
- * decided who is entitled to a message, so there is no room-level fan-out to compute here, and a
- * browser needs a single subscription whatever its number of conversations.
+ * <p>S'adresser à un utilisateur plutôt qu'à un salon est ce qui garde le multi-salons simple. Le
+ * backend a déjà décidé qui avait droit à un message : il n'y a donc aucune diffusion par salon à
+ * calculer ici, et un navigateur n'a besoin que d'un seul abonnement quel que soit son nombre de
+ * conversations.
  */
 public interface ChatPushPort {
 
     /**
-     * @param recipient the user name to deliver to
-     * @param message   the message the backend confirmed
+     * @param recipient le nom d'utilisateur auquel remettre le message
+     * @param message   le message confirmé par le backend
      */
     void pushToUser(String recipient, ChatMessageView message);
 }

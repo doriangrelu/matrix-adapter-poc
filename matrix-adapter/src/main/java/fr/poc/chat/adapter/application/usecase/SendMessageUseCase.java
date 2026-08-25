@@ -14,11 +14,11 @@ import fr.poc.chat.adapter.domain.port.MatrixGatewayPort;
 import java.time.Instant;
 
 /**
- * Publishes a message on behalf of a chat user, in one of the rooms that user has joined,
- * encrypted before it reaches the homeserver.
+ * Publie un message au nom d'un utilisateur du chat, dans l'un des salons qu'il a rejoints,
+ * chiffré avant d'atteindre le homeserver.
  *
- * <p>The message is sent with the author's own Matrix session, so the homeserver records the real
- * author and applies the room's own rules.
+ * <p>Le message est envoyé avec la session Matrix propre à l'auteur : le homeserver enregistre
+ * donc le véritable auteur et applique les règles du salon.
  */
 public class SendMessageUseCase {
 
@@ -28,10 +28,10 @@ public class SendMessageUseCase {
     private final MessageProtectionService protection;
 
     /**
-     * @param matrixGateway the homeserver to publish to
-     * @param sessions      resolves the author's Matrix session
-     * @param memberships   checks that the author is in the room
-     * @param protection    encrypts the body on its way out
+     * @param matrixGateway le homeserver sur lequel publier
+     * @param sessions      résout la session Matrix de l'auteur
+     * @param memberships   vérifie que l'auteur est bien dans le salon
+     * @param protection    chiffre le corps sur le chemin de la sortie
      */
     public SendMessageUseCase(MatrixGatewayPort matrixGateway,
                               MatrixSessionService sessions,
@@ -44,16 +44,17 @@ public class SendMessageUseCase {
     }
 
     /**
-     * Encrypts the body, then hands it to Matrix.
+     * Chiffre le corps, puis le confie à Matrix.
      *
-     * <p>The returned message is an acknowledgement, not what subscribers will display: the same
-     * message reaches every member through their own timeline, once the homeserver has stored it.
+     * <p>Le message renvoyé est un accusé de réception, pas ce que les abonnés afficheront : le
+     * même message parvient à chaque membre par sa propre timeline, une fois que le homeserver l'a
+     * stocké.
      *
-     * @param command the message to publish
-     * @return the published message, in clear text, carrying the event id assigned by Matrix
-     * @throws UnknownChatUserException     if the author is not an authorised chat user
-     * @throws RoomNotAccessibleException   if the author has not joined that room
-     * @throws MatrixCommunicationException if the homeserver refuses the message
+     * @param command le message à publier
+     * @return le message publié, en clair, portant l'identifiant d'événement attribué par Matrix
+     * @throws UnknownChatUserException     si l'auteur n'est pas un utilisateur autorisé
+     * @throws RoomNotAccessibleException   si l'auteur n'a pas rejoint ce salon
+     * @throws MatrixCommunicationException si le homeserver refuse le message
      */
     public ChatMessage handle(SendMessageCommand command) {
         MatrixSession session = sessions.sessionOf(command.authorLocalpart());

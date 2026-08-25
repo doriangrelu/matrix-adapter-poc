@@ -11,10 +11,10 @@ import fr.poc.chat.adapter.domain.port.ChatUserDirectoryPort;
 import fr.poc.chat.adapter.domain.port.MatrixGatewayPort;
 
 /**
- * Invites a chat user into an existing conversation.
+ * Invite un utilisateur du chat dans une conversation existante.
  *
- * <p>Whether the inviter is actually allowed to invite is Matrix's decision — power levels belong
- * to the room state, not to the adapter.
+ * <p>Savoir si celui qui invite en a le droit est une décision de Matrix : les niveaux de pouvoir
+ * appartiennent à l'état du salon, pas à l'adapter.
  */
 public class InviteToRoomUseCase {
 
@@ -25,11 +25,11 @@ public class InviteToRoomUseCase {
     private final String serverName;
 
     /**
-     * @param matrixGateway the homeserver issuing the invitation
-     * @param sessions      resolves the inviter's Matrix session
-     * @param memberships   checks that the inviter is in the room
-     * @param userDirectory checks that the invited user exists
-     * @param serverName    Matrix server name, to build the fully qualified identity to invite
+     * @param matrixGateway le homeserver qui émet l'invitation
+     * @param sessions      résout la session Matrix de celui qui invite
+     * @param memberships   vérifie que celui qui invite est bien dans le salon
+     * @param userDirectory vérifie que l'utilisateur invité existe
+     * @param serverName    nom du serveur Matrix, pour construire l'identité à inviter
      */
     public InviteToRoomUseCase(MatrixGatewayPort matrixGateway,
                                MatrixSessionService sessions,
@@ -44,12 +44,12 @@ public class InviteToRoomUseCase {
     }
 
     /**
-     * @param inviterLocalpart the chat user issuing the invitation
-     * @param roomId           the room to invite into
-     * @param inviteeLocalpart the chat user being invited
-     * @throws UnknownChatUserException     if either user is unknown
-     * @throws RoomNotAccessibleException   if the inviter has not joined that room
-     * @throws MatrixCommunicationException if the homeserver refuses the invitation
+     * @param inviterLocalpart l'utilisateur du chat qui émet l'invitation
+     * @param roomId           le salon dans lequel inviter
+     * @param inviteeLocalpart l'utilisateur du chat invité
+     * @throws UnknownChatUserException     si l'un des deux utilisateurs est inconnu
+     * @throws RoomNotAccessibleException   si celui qui invite n'a pas rejoint ce salon
+     * @throws MatrixCommunicationException si le homeserver refuse l'invitation
      */
     public void handle(String inviterLocalpart, String roomId, String inviteeLocalpart) {
         MatrixSession session = sessions.sessionOf(inviterLocalpart);

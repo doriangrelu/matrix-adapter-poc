@@ -8,13 +8,13 @@ import fr.poc.chat.adapter.domain.port.MatrixGatewayPort;
 import java.util.List;
 
 /**
- * Makes sure every chat user exists on the homeserver.
+ * S'assure que chaque utilisateur du chat existe bien sur le homeserver.
  *
- * <p>Rooms are deliberately <em>not</em> provisioned: they are created by the users themselves, and
- * Matrix is the only place they live.
+ * <p>Les salons ne sont volontairement <em>pas</em> provisionnés : ils sont créés par les
+ * utilisateurs eux-mêmes, et Matrix est le seul endroit où ils vivent.
  *
- * <p>Registration is idempotent, so this runs at every boot and converges whether the homeserver is
- * brand new or already populated.
+ * <p>L'enregistrement est idempotent : cette opération tourne à chaque démarrage et converge, que
+ * le homeserver soit vierge ou déjà peuplé.
  */
 public class ProvisionChatUsersUseCase {
 
@@ -22,8 +22,8 @@ public class ProvisionChatUsersUseCase {
     private final ChatUserDirectoryPort userDirectory;
 
     /**
-     * @param matrixGateway the homeserver to provision
-     * @param userDirectory the users to create
+     * @param matrixGateway le homeserver à provisionner
+     * @param userDirectory les utilisateurs à créer
      */
     public ProvisionChatUsersUseCase(MatrixGatewayPort matrixGateway, ChatUserDirectoryPort userDirectory) {
         this.matrixGateway = matrixGateway;
@@ -31,10 +31,10 @@ public class ProvisionChatUsersUseCase {
     }
 
     /**
-     * @return the localparts of the provisioned users
-     * @throws MatrixCommunicationException if the homeserver is unreachable; callers are expected
-     *                                      to retry, since this typically means it is still
-     *                                      starting
+     * @return les parties locales des utilisateurs provisionnés
+     * @throws MatrixCommunicationException si le homeserver est injoignable ; les appelants sont
+     *                                      censés réessayer, cela signifiant en général qu'il est
+     *                                      encore en train de démarrer
      */
     public List<String> handle() {
         List<ChatUserCredentials> users = userDirectory.findAll();

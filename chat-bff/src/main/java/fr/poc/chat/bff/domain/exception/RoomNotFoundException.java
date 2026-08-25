@@ -1,15 +1,15 @@
 package fr.poc.chat.bff.domain.exception;
 
 /**
- * A user asked for a conversation that is not one of theirs.
+ * Un utilisateur a demandé une conversation qui n'est pas l'une des siennes.
  *
- * <p>Typically a stale link, or a room they have left: the page falls back to the room list rather
- * than failing outright.
+ * <p>Typiquement un lien périmé, ou un salon qu'il a quitté : la page retombe sur la liste des
+ * salons plutôt que d'échouer.
  */
 public class RoomNotFoundException extends RuntimeException {
 
     /**
-     * @param roomId the conversation that was asked for
+     * @param roomId la conversation demandée
      */
     public RoomNotFoundException(String roomId) {
         super("No such conversation for this user: " + roomId);

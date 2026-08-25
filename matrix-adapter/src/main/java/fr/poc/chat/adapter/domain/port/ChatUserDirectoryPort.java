@@ -6,23 +6,25 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Driven port exposing the chat users the adapter is allowed to impersonate.
+ * Port secondaire exposant les utilisateurs du chat que l'adapter a le droit d'incarner.
  *
- * <p>It doubles as an allow-list: a caller asking to act as somebody the directory does not know
- * is refused, which is what keeps the {@code X-Chat-User} header from being a free-form identity.
+ * <p>Il fait aussi office de liste blanche : un appelant qui demande à agir au nom de quelqu'un
+ * que l'annuaire ne connaît pas est refusé, ce qui empêche l'en-tête {@code X-Chat-User} d'être
+ * une identité libre.
  */
 public interface ChatUserDirectoryPort {
 
     /**
-     * @param localpart the Matrix localpart to look up
-     * @return the credentials to impersonate that user, or {@link Optional#empty()} if unknown
+     * @param localpart la partie locale Matrix à rechercher
+     * @return les identifiants permettant d'incarner cet utilisateur, ou {@link Optional#empty()}
+     *         s'il est inconnu
      */
     Optional<ChatUserCredentials> findByLocalpart(String localpart);
 
     /**
-     * Returns every known user, relay account included; used at boot to provision the homeserver.
+     * Renvoie tous les utilisateurs connus ; utilisé au démarrage pour provisionner le homeserver.
      *
-     * @return the credentials of all known users, in declaration order
+     * @return les identifiants de tous les utilisateurs connus, par ordre de partie locale
      */
     List<ChatUserCredentials> findAll();
 }

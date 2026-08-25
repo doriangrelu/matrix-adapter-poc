@@ -1,24 +1,24 @@
 package fr.poc.chat.adapter.domain.exception;
 
 /**
- * The homeserver could not be reached, or refused an operation.
+ * Le homeserver n'a pas pu être joint, ou a refusé une opération.
  *
- * <p>It is deliberately the single failure the Matrix port raises, so that no transport specific
- * exception ever leaks into the application layer. Callers generally retry: during a cold start it
- * simply means Synapse is not up yet.
+ * <p>C'est volontairement le seul échec que lève le port Matrix, afin qu'aucune exception propre à
+ * un transport ne fuie vers la couche applicative. Les appelants réessaient en général : au
+ * démarrage à froid, cela signifie simplement que Synapse n'est pas encore prêt.
  */
 public class MatrixCommunicationException extends ChatDomainException {
 
     /**
-     * @param message what could not be done
+     * @param message ce qui n'a pas pu être fait
      */
     public MatrixCommunicationException(String message) {
         super(message);
     }
 
     /**
-     * @param message what could not be done
-     * @param cause   the underlying transport failure
+     * @param message ce qui n'a pas pu être fait
+     * @param cause   l'échec de transport sous-jacent
      */
     public MatrixCommunicationException(String message, Throwable cause) {
         super(message, cause);

@@ -6,11 +6,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 /**
- * A Matrix session opened by the adapter, kept across restarts.
+ * Une session Matrix ouverte par l'adapter, conservée d'un redémarrage à l'autre.
  *
- * <p>This is not a cache: logging in again would create a new device on the encryption proxy, and
- * a new device holds none of the Megolm keys of the messages already exchanged. Losing this row
- * means losing the ability to read past conversations.
+ * <p>Ce n'est pas un cache : chaque connexion crée un nouvel appareil Matrix. Sans persistance,
+ * l'adapter accumulerait un appareil par redémarrage sur chaque compte, et perdrait le bénéfice
+ * d'une identité de session stable.
  */
 @Entity
 @Table(name = "matrix_session")
@@ -29,15 +29,15 @@ public class MatrixSessionEntity {
     @Column(name = "device_id", length = 64)
     private String deviceId;
 
-    /** Required by JPA. */
+    /** Requis par JPA. */
     protected MatrixSessionEntity() {
     }
 
     /**
-     * @param localpart   the Matrix localpart
-     * @param userId      the fully qualified Matrix identity
-     * @param accessToken the token to replay on the Client-Server API
-     * @param deviceId    the device the proxy associated with the session
+     * @param localpart   la partie locale Matrix
+     * @param userId      l'identité Matrix pleinement qualifiée
+     * @param accessToken le jeton à rejouer sur l'API Client-Server
+     * @param deviceId    l'appareil associé à la session
      */
     public MatrixSessionEntity(String localpart, String userId, String accessToken, String deviceId) {
         this.localpart = localpart;
@@ -47,28 +47,28 @@ public class MatrixSessionEntity {
     }
 
     /**
-     * @return the Matrix localpart, primary key of the table
+     * @return la partie locale Matrix, clé primaire de la table
      */
     public String getLocalpart() {
         return localpart;
     }
 
     /**
-     * @return the fully qualified Matrix identity
+     * @return l'identité Matrix pleinement qualifiée
      */
     public String getUserId() {
         return userId;
     }
 
     /**
-     * @return the access token
+     * @return le jeton d'accès
      */
     public String getAccessToken() {
         return accessToken;
     }
 
     /**
-     * @return the device id, possibly {@code null}
+     * @return l'identifiant d'appareil, éventuellement {@code null}
      */
     public String getDeviceId() {
         return deviceId;

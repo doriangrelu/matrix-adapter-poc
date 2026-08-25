@@ -1,43 +1,45 @@
 package fr.poc.chat.adapter.domain.port;
 
 /**
- * Driven port for the server-side encryption of message bodies.
+ * Port secondaire assurant le chiffrement des corps de messages côté serveur.
  *
- * <p>The key belongs to the adapter: clients never hold it, so this is <em>not</em> end-to-end
- * encryption. What it buys is that the homeserver, its database and its backups only ever contain
- * ciphertext; what it does not buy is confidentiality against whoever operates the adapter.
+ * <p>La clé appartient à l'adapter : les clients ne la détiennent jamais, il ne s'agit donc
+ * <em>pas</em> de chiffrement de bout en bout. Ce que cela apporte, c'est que le homeserver, sa
+ * base et ses sauvegardes ne contiennent jamais que du chiffré ; ce que cela n'apporte pas, c'est
+ * la confidentialité vis-à-vis de qui exploite l'adapter.
  *
- * <p>Matrix has its own end-to-end encryption, but reaching it from Java would mean an Olm/Megolm
- * implementation that does not exist on this platform — libolm is end of life, and the proxy that
- * used to fill that gap (Pantalaimon) is archived. Encrypting the bodies ourselves is the honest
- * way to keep the homeserver blind while the crypto stays on our side.
+ * <p>Matrix possède son propre chiffrement de bout en bout, mais l'atteindre depuis Java
+ * supposerait une implémentation d'Olm/Megolm qui n'existe pas sur cette plateforme : libolm est
+ * en fin de vie, et le proxy qui comblait ce manque (Pantalaimon) est archivé. Chiffrer les corps
+ * nous-mêmes est la façon honnête de garder le homeserver aveugle en conservant la cryptographie
+ * de notre côté.
  */
 public interface MessageCipherPort {
 
     /**
-     * Encrypts a body on its way to the homeserver.
+     * Chiffre un corps sur le chemin du homeserver.
      *
-     * @param clearText the text the user typed
-     * @return a self-describing ciphertext, recognisable by {@link #isEncrypted(String)}
+     * @param clearText le texte saisi par l'utilisateur
+     * @return un chiffré auto-descriptif, reconnaissable par {@link #isEncrypted(String)}
      */
     String encrypt(String clearText);
 
     /**
-     * Decrypts a body coming back from the homeserver.
+     * Déchiffre un corps qui revient du homeserver.
      *
-     * @param cipherText a ciphertext previously produced by {@link #encrypt(String)}
-     * @return the original clear text
+     * @param cipherText un chiffré précédemment produit par {@link #encrypt(String)}
+     * @return le texte en clair d'origine
      */
     String decrypt(String cipherText);
 
     /**
-     * Tells whether a stored body was produced by this cipher.
+     * Indique si un corps stocké a été produit par ce chiffrement.
      *
-     * <p>Bodies written by another client, or before encryption was introduced, are clear text and
-     * must be left alone rather than fed to {@link #decrypt(String)}.
+     * <p>Les corps écrits par un autre client, ou avant l'introduction du chiffrement, sont en
+     * clair et doivent être laissés tels quels plutôt que passés à {@link #decrypt(String)}.
      *
-     * @param candidate the body as stored on the homeserver
-     * @return {@code true} if it can be deciphered
+     * @param candidate le corps tel qu'il est stocké sur le homeserver
+     * @return {@code true} s'il peut être déchiffré
      */
     boolean isEncrypted(String candidate);
 }

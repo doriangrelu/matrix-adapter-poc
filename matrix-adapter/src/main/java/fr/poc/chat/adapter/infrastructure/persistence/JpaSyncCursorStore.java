@@ -7,7 +7,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
 /**
- * Keeps the sync cursors in the database, so a restart resumes the timeline where it stopped.
+ * Conserve les curseurs de synchronisation en base, afin qu'un redémarrage reprenne la timeline là
+ * où elle s'était arrêtée.
  */
 @Repository
 @Transactional
@@ -16,7 +17,7 @@ public class JpaSyncCursorStore implements SyncCursorStorePort {
     private final SyncCursorJpaRepository repository;
 
     /**
-     * @param repository Spring Data access to the {@code sync_cursor} table
+     * @param repository l'accès Spring Data à la table {@code sync_cursor}
      */
     public JpaSyncCursorStore(SyncCursorJpaRepository repository) {
         this.repository = repository;

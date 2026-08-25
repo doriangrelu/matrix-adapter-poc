@@ -9,11 +9,11 @@ import fr.poc.chat.adapter.domain.port.MatrixGatewayPort;
 import fr.poc.chat.adapter.domain.port.SessionStorePort;
 
 /**
- * Application service: opens and caches the Matrix session of a chat user.
+ * Service applicatif : ouvre et conserve la session Matrix d'un utilisateur du chat.
  *
- * <p>Sending a message, reading the history, relaying the timeline and provisioning the homeserver
- * all need an authenticated session. Since a use case must never call another use case, that
- * shared step is factored out here instead of being duplicated or chained.
+ * <p>Envoyer un message, lire l'historique, relayer la timeline et provisionner le homeserver ont
+ * tous besoin d'une session authentifiée. Comme un use case ne doit jamais en appeler un autre,
+ * cette étape commune est factorisée ici plutôt que dupliquée ou chaînée.
  */
 public class MatrixSessionService {
 
@@ -22,9 +22,9 @@ public class MatrixSessionService {
     private final ChatUserDirectoryPort userDirectory;
 
     /**
-     * @param matrixGateway the homeserver this service logs into
-     * @param sessionStore  where opened sessions are kept
-     * @param userDirectory the users the adapter may impersonate
+     * @param matrixGateway le homeserver auprès duquel ce service se connecte
+     * @param sessionStore  l'endroit où sont conservées les sessions ouvertes
+     * @param userDirectory les utilisateurs que l'adapter a le droit d'incarner
      */
     public MatrixSessionService(MatrixGatewayPort matrixGateway,
                                 SessionStorePort sessionStore,
@@ -35,13 +35,14 @@ public class MatrixSessionService {
     }
 
     /**
-     * Returns the session of a chat user, opening one on first use.
+     * Renvoie la session d'un utilisateur du chat, en en ouvrant une au premier usage.
      *
-     * @param localpart the Matrix localpart to act as
-     * @return a usable session
-     * @throws UnknownChatUserException     if the directory does not know that user, which is how
-     *                                      an unauthorised {@code X-Chat-User} is rejected
-     * @throws MatrixCommunicationException if the homeserver refuses the login
+     * @param localpart la partie locale Matrix sous laquelle agir
+     * @return une session utilisable
+     * @throws UnknownChatUserException     si l'annuaire ne connaît pas cet utilisateur, ce qui est
+     *                                      la façon dont un {@code X-Chat-User} non autorisé est
+     *                                      rejeté
+     * @throws MatrixCommunicationException si le homeserver refuse la connexion
      */
     public MatrixSession sessionOf(String localpart) {
         return sessionStore.findByLocalpart(localpart).orElseGet(() -> openSession(localpart));

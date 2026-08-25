@@ -30,18 +30,19 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import java.util.List;
 
 /**
- * Driving adapter: exposes the use cases over HTTP.
+ * Adaptateur primaire : expose les use cases en HTTP.
  *
- * <p>The caller — the BFF — is authenticated by a shared service token and states which chat user
- * it acts for through the {@code X-Chat-User} header. That header is trusted only because the
- * token proves the caller is the BFF, which itself authenticated the end user; Matrix still
- * refuses anything that user is not entitled to.
+ * <p>L'appelant — le BFF — est authentifié par un secret de service partagé et indique, via
+ * l'en-tête {@code X-Chat-User}, l'utilisateur du chat pour lequel il agit. Cet en-tête n'est
+ * digne de confiance que parce que le jeton prouve que l'appelant est bien le BFF, lequel a
+ * lui-même authentifié l'utilisateur final ; Matrix refuse de toute façon tout ce à quoi cet
+ * utilisateur n'a pas droit.
  */
 @RestController
 @RequestMapping("/api/v1")
 public class ChatController {
 
-    /** Header naming the chat user the caller acts on behalf of. */
+    /** En-tête désignant l'utilisateur du chat au nom duquel agit l'appelant. */
     public static final String CHAT_USER_HEADER = "X-Chat-User";
 
     private final ListUserRoomsUseCase listUserRooms;
@@ -53,13 +54,13 @@ public class ChatController {
     private final long streamTimeoutMillis;
 
     /**
-     * @param listUserRooms  lists the conversations of a user
-     * @param createRoom     creates an encrypted conversation
-     * @param inviteToRoom   invites a user into a conversation
-     * @param getRoomHistory reads one conversation
-     * @param sendMessage    publishes a message
-     * @param eventPublisher the Server-Sent Events stream consumed by the BFF
-     * @param properties     holds the stream timeout
+     * @param listUserRooms  liste les conversations d'un utilisateur
+     * @param createRoom     crée une conversation
+     * @param inviteToRoom   invite un utilisateur dans une conversation
+     * @param getRoomHistory lit une conversation
+     * @param sendMessage    publie un message
+     * @param eventPublisher le flux Server-Sent Events consommé par le BFF
+     * @param properties     porte le délai d'expiration du flux
      */
     public ChatController(ListUserRoomsUseCase listUserRooms,
                           CreateRoomUseCase createRoom,
@@ -78,10 +79,10 @@ public class ChatController {
     }
 
     /**
-     * {@code GET /api/v1/rooms} — the conversations the user has joined.
+     * {@code GET /api/v1/rooms} — les conversations que l'utilisateur a rejointes.
      *
-     * @param chatUser the chat user the caller acts for
-     * @return the rooms, ordered by name
+     * @param chatUser l'utilisateur du chat pour lequel agit l'appelant
+     * @return les salons, triés par nom
      */
     @GetMapping("/rooms")
     public List<RoomResponse> rooms(@RequestHeader(CHAT_USER_HEADER) String chatUser) {
@@ -89,11 +90,11 @@ public class ChatController {
     }
 
     /**
-     * {@code POST /api/v1/rooms} — creates an encrypted conversation and invites its first members.
+     * {@code POST /api/v1/rooms} — crée une conversation et y invite ses premiers membres.
      *
-     * @param chatUser the chat user creating the room
-     * @param request  the room name and the users to invite
-     * @return the created room
+     * @param chatUser l'utilisateur du chat qui crée le salon
+     * @param request  le nom du salon et les utilisateurs à inviter
+     * @return le salon créé
      */
     @PostMapping("/rooms")
     @ResponseStatus(HttpStatus.CREATED)
@@ -103,11 +104,11 @@ public class ChatController {
     }
 
     /**
-     * {@code POST /api/v1/rooms/{roomId}/invitations} — invites a user into a conversation.
+     * {@code POST /api/v1/rooms/{roomId}/invitations} — invite un utilisateur dans une conversation.
      *
-     * @param chatUser the chat user issuing the invitation
-     * @param roomId   the room to invite into
-     * @param request  the user being invited
+     * @param chatUser l'utilisateur du chat qui émet l'invitation
+     * @param roomId   le salon dans lequel inviter
+     * @param request  l'utilisateur invité
      */
     @PostMapping("/rooms/{roomId}/invitations")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -118,12 +119,12 @@ public class ChatController {
     }
 
     /**
-     * {@code GET /api/v1/rooms/{roomId}/messages} — the deciphered history of one conversation.
+     * {@code GET /api/v1/rooms/{roomId}/messages} — l'historique déchiffré d'une conversation.
      *
-     * @param chatUser the chat user the caller acts for
-     * @param roomId   the conversation to read
-     * @param limit    the maximum number of messages, 50 by default
-     * @return the messages in clear text, oldest first
+     * @param chatUser l'utilisateur du chat pour lequel agit l'appelant
+     * @param roomId   la conversation à lire
+     * @param limit    le nombre maximum de messages, 50 par défaut
+     * @return les messages en clair, du plus ancien au plus récent
      */
     @GetMapping("/rooms/{roomId}/messages")
     public List<ChatMessageResponse> history(@RequestHeader(CHAT_USER_HEADER) String chatUser,
@@ -135,15 +136,15 @@ public class ChatController {
     }
 
     /**
-     * {@code POST /api/v1/rooms/{roomId}/messages} — publishes a message.
+     * {@code POST /api/v1/rooms/{roomId}/messages} — publie un message.
      *
-     * <p>Answers {@code 202 Accepted}: Matrix has stored the message, but subscribers learn about
-     * it through the event stream rather than through this response.
+     * <p>Répond {@code 202 Accepted} : Matrix a stocké le message, mais les abonnés l'apprennent
+     * par le flux d'événements plutôt que par cette réponse.
      *
-     * @param chatUser the chat user authoring the message
-     * @param roomId   the conversation to publish in
-     * @param request  the text to publish
-     * @return the acknowledged message
+     * @param chatUser l'utilisateur du chat qui écrit le message
+     * @param roomId   la conversation dans laquelle publier
+     * @param request  le texte à publier
+     * @return le message acquitté
      */
     @PostMapping("/rooms/{roomId}/messages")
     @ResponseStatus(HttpStatus.ACCEPTED)
@@ -155,13 +156,13 @@ public class ChatController {
     }
 
     /**
-     * {@code GET /api/v1/stream} — every message the adapter reads back from Matrix, for every
-     * user, as Server-Sent Events.
+     * {@code GET /api/v1/stream} — tous les messages que l'adapter relit depuis Matrix, pour tous
+     * les utilisateurs, sous forme de Server-Sent Events.
      *
-     * <p>This is a service-to-service stream: each event names the user whose timeline it came out
-     * of, and it is the BFF's job to hand it to that user's browser.
+     * <p>C'est un flux de service à service : chaque événement nomme l'utilisateur dont la timeline
+     * il provient, et c'est au BFF de le remettre au navigateur de cet utilisateur.
      *
-     * @return the event stream
+     * @return le flux d'événements
      */
     @GetMapping(path = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter stream() {

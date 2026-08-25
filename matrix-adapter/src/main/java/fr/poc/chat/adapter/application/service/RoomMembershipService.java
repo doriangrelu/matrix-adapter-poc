@@ -9,43 +9,45 @@ import fr.poc.chat.adapter.domain.port.MatrixGatewayPort;
 import java.util.List;
 
 /**
- * Application service: answers "which rooms does this user have, and may they touch that one?".
+ * Service applicatif : répond à « quels salons cet utilisateur possède-t-il, et a-t-il le droit de
+ * toucher à celui-là ? ».
  *
- * <p>The answer always comes from Matrix, never from a local cache: membership is state the
- * homeserver owns, and duplicating it here would mean maintaining a second, divergent truth.
+ * <p>La réponse vient toujours de Matrix, jamais d'un cache local : l'appartenance est un état que
+ * le homeserver détient, et le dupliquer ici reviendrait à entretenir une seconde vérité,
+ * divergente.
  *
- * <p>Shared by the listing, sending, history and invitation use cases; since a use case must never
- * call another use case, that lookup lives here.
+ * <p>Partagé par les use cases de listage, d'envoi, d'historique et d'invitation ; comme un use
+ * case ne doit jamais en appeler un autre, cette recherche vit ici.
  */
 public class RoomMembershipService {
 
     private final MatrixGatewayPort matrixGateway;
 
     /**
-     * @param matrixGateway the homeserver holding the membership state
+     * @param matrixGateway le homeserver qui détient l'état d'appartenance
      */
     public RoomMembershipService(MatrixGatewayPort matrixGateway) {
         this.matrixGateway = matrixGateway;
     }
 
     /**
-     * @param session the user's Matrix session
-     * @return the rooms that user has joined
+     * @param session la session Matrix de l'utilisateur
+     * @return les salons que cet utilisateur a rejoints
      */
     public List<ChatRoom> roomsOf(MatrixSession session) {
         return matrixGateway.listJoinedRooms(session);
     }
 
     /**
-     * Checks that a user may act in a room, and returns it.
+     * Vérifie qu'un utilisateur peut agir dans un salon, et renvoie ce salon.
      *
-     * <p>Matrix would refuse the operation anyway; asking first turns a raw {@code 403} from the
-     * homeserver into a failure the callers can describe.
+     * <p>Matrix refuserait l'opération de toute façon ; demander d'abord transforme un {@code 403}
+     * brut du homeserver en un échec que les appelants savent décrire.
      *
-     * @param session the user's Matrix session
-     * @param roomId  the room being aimed at
-     * @return the room, as the user sees it
-     * @throws RoomNotAccessibleException if the user has not joined that room
+     * @param session la session Matrix de l'utilisateur
+     * @param roomId  le salon visé
+     * @return le salon, tel que l'utilisateur le voit
+     * @throws RoomNotAccessibleException si l'utilisateur n'a pas rejoint ce salon
      */
     public ChatRoom requireMembership(MatrixSession session, RoomId roomId) {
         return roomsOf(session).stream()

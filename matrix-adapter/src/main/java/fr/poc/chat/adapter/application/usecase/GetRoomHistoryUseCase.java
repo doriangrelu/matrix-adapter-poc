@@ -14,9 +14,10 @@ import fr.poc.chat.adapter.domain.port.MatrixGatewayPort;
 import java.util.List;
 
 /**
- * Returns the decrypted history of one conversation, as seen by a given chat user.
+ * Renvoie l'historique déchiffré d'une conversation, tel que le voit un utilisateur donné.
  *
- * <p>Reading with the user's own session means Matrix decides what that user may see.
+ * <p>Lire avec la session propre à l'utilisateur signifie que c'est Matrix qui décide de ce que
+ * cet utilisateur a le droit de voir.
  */
 public class GetRoomHistoryUseCase {
 
@@ -26,10 +27,10 @@ public class GetRoomHistoryUseCase {
     private final MessageProtectionService protection;
 
     /**
-     * @param matrixGateway the homeserver to read from
-     * @param sessions      resolves the reader's Matrix session
-     * @param memberships   checks that the reader is in the room
-     * @param protection    deciphers the stored bodies
+     * @param matrixGateway le homeserver à interroger
+     * @param sessions      résout la session Matrix du lecteur
+     * @param memberships   vérifie que le lecteur est bien dans le salon
+     * @param protection    déchiffre les corps stockés
      */
     public GetRoomHistoryUseCase(MatrixGatewayPort matrixGateway,
                                  MatrixSessionService sessions,
@@ -42,13 +43,13 @@ public class GetRoomHistoryUseCase {
     }
 
     /**
-     * @param readerLocalpart the chat user asking for the history
-     * @param roomId          the conversation to read
-     * @param limit           the maximum number of messages to return
-     * @return the messages in clear text, oldest first
-     * @throws UnknownChatUserException     if the reader is not an authorised chat user
-     * @throws RoomNotAccessibleException   if the reader has not joined that room
-     * @throws MatrixCommunicationException if the homeserver cannot be read
+     * @param readerLocalpart l'utilisateur du chat qui demande l'historique
+     * @param roomId          la conversation à lire
+     * @param limit           le nombre maximum de messages à renvoyer
+     * @return les messages en clair, du plus ancien au plus récent
+     * @throws UnknownChatUserException     si le lecteur n'est pas un utilisateur autorisé
+     * @throws RoomNotAccessibleException   si le lecteur n'a pas rejoint ce salon
+     * @throws MatrixCommunicationException si le homeserver ne peut pas être interrogé
      */
     public List<ChatMessage> handle(String readerLocalpart, String roomId, int limit) {
         MatrixSession session = sessions.sessionOf(readerLocalpart);

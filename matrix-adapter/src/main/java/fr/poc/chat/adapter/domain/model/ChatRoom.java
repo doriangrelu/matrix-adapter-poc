@@ -1,18 +1,19 @@
 package fr.poc.chat.adapter.domain.model;
 
 /**
- * A conversation, as Matrix describes it.
+ * Une conversation, telle que Matrix la décrit.
  *
- * <p>Rooms are not managed by the adapter: they are created, named and joined on the homeserver,
- * and this record is only the projection of what Matrix answers. Nothing about them is cached.
+ * <p>Les salons ne sont pas gérés par l'adapter : ils sont créés, nommés et rejoints sur le
+ * homeserver, et cet enregistrement n'est que la projection de ce que Matrix répond. Rien à leur
+ * sujet n'est mis en cache.
  *
- * @param id   identifier assigned by the homeserver
- * @param name display name of the room, or the id when the room has no name
+ * @param id   l'identifiant attribué par le homeserver
+ * @param name le nom affiché du salon, ou son identifiant quand le salon n'a pas de nom
  */
 public record ChatRoom(RoomId id, String name) {
 
     /**
-     * @throws IllegalArgumentException if the identifier is missing
+     * @throws IllegalArgumentException si l'identifiant manque
      */
     public ChatRoom {
         if (id == null) {

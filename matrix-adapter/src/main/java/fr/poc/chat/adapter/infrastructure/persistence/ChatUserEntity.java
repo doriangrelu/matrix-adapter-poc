@@ -6,7 +6,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 /**
- * A chat user the adapter may impersonate, with the Matrix password it replays on their behalf.
+ * Un utilisateur du chat que l'adapter a le droit d'incarner, avec le mot de passe Matrix qu'il
+ * rejoue en son nom.
  */
 @Entity
 @Table(name = "chat_user")
@@ -19,19 +20,19 @@ public class ChatUserEntity {
     @Column(name = "matrix_password", nullable = false)
     private String matrixPassword;
 
-    /** Required by JPA. */
+    /** Requis par JPA. */
     protected ChatUserEntity() {
     }
 
     /**
-     * @return the Matrix localpart, primary key of the table
+     * @return la partie locale Matrix, clé primaire de la table
      */
     public String getLocalpart() {
         return localpart;
     }
 
     /**
-     * @return the Matrix password of that user
+     * @return le mot de passe Matrix de cet utilisateur
      */
     public String getMatrixPassword() {
         return matrixPassword;

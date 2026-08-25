@@ -1,5 +1,4 @@
 /**
- * Failures the BFF describes by itself, typically the adapter not being reachable yet.
+ * Échecs que le BFF décrit par lui-même, typiquement le backend de chat pas encore joignable.
  */
 package fr.poc.chat.bff.domain.exception;
-

@@ -4,15 +4,15 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 /**
- * Entry point of the adapter micro-service.
+ * Point d'entrée du micro-service adapter.
  */
 @SpringBootApplication
 public class MatrixAdapterApplication {
 
     /**
-     * Boots the micro-service; the homeserver is provisioned right after, in the background.
+     * Démarre le micro-service ; le homeserver est provisionné juste après, en tâche de fond.
      *
-     * @param args the standard Spring Boot command line arguments
+     * @param args les arguments de ligne de commande standard de Spring Boot
      */
     public static void main(String[] args) {
         SpringApplication.run(MatrixAdapterApplication.class, args);

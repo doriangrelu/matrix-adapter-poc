@@ -1,18 +1,18 @@
 package fr.poc.chat.adapter.domain.model;
 
 /**
- * Credentials the adapter owns to impersonate a chat user on the homeserver.
+ * Identifiants que l'adapter détient pour agir au nom d'un utilisateur du chat sur le homeserver.
  *
- * <p>These are Matrix credentials, unrelated to the ones the end user types on the BFF: the two
- * identity systems only meet through the localpart.
+ * <p>Ce sont des identifiants Matrix, sans rapport avec ceux que l'utilisateur saisit sur le BFF :
+ * les deux systèmes d'identité ne se rejoignent que par la partie locale.
  *
- * @param localpart the Matrix localpart, e.g. {@code alice}
- * @param password  the Matrix password, held by the adapter alone
+ * @param localpart la partie locale Matrix, par exemple {@code alice}
+ * @param password  le mot de passe Matrix, détenu par le seul adapter
  */
 public record ChatUserCredentials(String localpart, String password) {
 
     /**
-     * @throws IllegalArgumentException if the localpart or the password is blank
+     * @throws IllegalArgumentException si la partie locale ou le mot de passe est vide
      */
     public ChatUserCredentials {
         if (localpart == null || localpart.isBlank()) {

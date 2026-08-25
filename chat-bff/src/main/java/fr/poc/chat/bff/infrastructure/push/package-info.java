@@ -1,5 +1,4 @@
 /**
- * Fan-out of the messages to the connected browsers, over the STOMP broker of the BFF.
+ * Remise des messages aux navigateurs connectés, par le broker STOMP du BFF.
  */
 package fr.poc.chat.bff.infrastructure.push;
-

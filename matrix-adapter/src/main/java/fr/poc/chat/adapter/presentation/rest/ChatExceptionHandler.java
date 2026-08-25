@@ -11,7 +11,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
- * Translates domain failures into HTTP semantics, keeping that concern out of the use cases.
+ * Traduit les échecs du domaine en sémantique HTTP, ce qui garde cette préoccupation hors des use
+ * cases.
  */
 @RestControllerAdvice
 public class ChatExceptionHandler {
@@ -19,10 +20,10 @@ public class ChatExceptionHandler {
     private static final Logger LOGGER = LoggerFactory.getLogger(ChatExceptionHandler.class);
 
     /**
-     * A caller asked to act as somebody the adapter does not impersonate: {@code 403}.
+     * Un appelant a demandé à agir au nom de quelqu'un que l'adapter n'incarne pas : {@code 403}.
      *
-     * @param exception the rejected identity
-     * @return the problem detail sent back
+     * @param exception l'identité refusée
+     * @return le détail de problème renvoyé
      */
     @ExceptionHandler(UnknownChatUserException.class)
     public ProblemDetail onUnknownUser(UnknownChatUserException exception) {
@@ -30,11 +31,11 @@ public class ChatExceptionHandler {
     }
 
     /**
-     * A user aimed at a room they have not joined: {@code 403}. Matrix would refuse it too, but
-     * saying so here keeps the answer explicit.
+     * Un utilisateur a visé un salon qu'il n'a pas rejoint : {@code 403}. Matrix le refuserait
+     * aussi, mais le dire ici rend la réponse explicite.
      *
-     * @param exception the refused access
-     * @return the problem detail sent back
+     * @param exception l'accès refusé
+     * @return le détail de problème renvoyé
      */
     @ExceptionHandler(RoomNotAccessibleException.class)
     public ProblemDetail onRoomNotAccessible(RoomNotAccessibleException exception) {
@@ -42,11 +43,11 @@ public class ChatExceptionHandler {
     }
 
     /**
-     * The homeserver failed or is not ready: {@code 502}, since the fault is downstream and the
-     * caller may retry.
+     * Le homeserver a échoué ou n'est pas prêt : {@code 502}, puisque la faute est en aval et que
+     * l'appelant peut réessayer.
      *
-     * @param exception the underlying failure
-     * @return the problem detail sent back
+     * @param exception l'échec sous-jacent
+     * @return le détail de problème renvoyé
      */
     @ExceptionHandler(MatrixCommunicationException.class)
     public ProblemDetail onMatrixFailure(MatrixCommunicationException exception) {
@@ -55,10 +56,10 @@ public class ChatExceptionHandler {
     }
 
     /**
-     * A domain invariant rejected the input, typically an empty body: {@code 400}.
+     * Un invariant du domaine a rejeté l'entrée, typiquement un corps vide : {@code 400}.
      *
-     * @param exception the violated invariant
-     * @return the problem detail sent back
+     * @param exception l'invariant violé
+     * @return le détail de problème renvoyé
      */
     @ExceptionHandler(IllegalArgumentException.class)
     public ProblemDetail onInvalidInput(IllegalArgumentException exception) {

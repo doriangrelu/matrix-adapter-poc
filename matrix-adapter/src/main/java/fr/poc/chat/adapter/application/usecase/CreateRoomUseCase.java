@@ -10,10 +10,11 @@ import fr.poc.chat.adapter.domain.port.MatrixGatewayPort;
 import java.util.List;
 
 /**
- * Creates a conversation owned by a user and invites the given chat users.
+ * Crée une conversation appartenant à un utilisateur et y invite les utilisateurs du chat
+ * indiqués.
  *
- * <p>The room only exists on the homeserver: the adapter keeps no room table of its own. Its
- * messages are protected by the adapter's own cipher, room by room being irrelevant to that.
+ * <p>Le salon n'existe que sur le homeserver : l'adapter ne tient aucune table de salons. Ses
+ * messages sont protégés par le chiffrement propre à l'adapter, ce qui ne dépend pas du salon.
  */
 public class CreateRoomUseCase {
 
@@ -23,10 +24,10 @@ public class CreateRoomUseCase {
     private final String serverName;
 
     /**
-     * @param matrixGateway the homeserver creating the room
-     * @param sessions      resolves the creator's Matrix session
-     * @param userDirectory checks that the invited users exist before Matrix is asked
-     * @param serverName    Matrix server name, to build the fully qualified identities to invite
+     * @param matrixGateway le homeserver qui crée le salon
+     * @param sessions      résout la session Matrix du créateur
+     * @param userDirectory vérifie que les utilisateurs invités existent avant d'interroger Matrix
+     * @param serverName    nom du serveur Matrix, pour construire les identités à inviter
      */
     public CreateRoomUseCase(MatrixGatewayPort matrixGateway,
                              MatrixSessionService sessions,
@@ -39,13 +40,13 @@ public class CreateRoomUseCase {
     }
 
     /**
-     * @param creatorLocalpart the chat user creating the room
-     * @param name             the display name of the room
-     * @param inviteLocalparts the chat users to invite, possibly empty
-     * @return the created room
-     * @throws UnknownChatUserException     if the creator or one of the invited users is unknown
-     * @throws MatrixCommunicationException if the homeserver refuses the creation
-     * @throws IllegalArgumentException     if the name is blank
+     * @param creatorLocalpart l'utilisateur du chat qui crée le salon
+     * @param name             le nom affiché du salon
+     * @param inviteLocalparts les utilisateurs du chat à inviter, éventuellement aucun
+     * @return le salon créé
+     * @throws UnknownChatUserException     si le créateur ou l'un des invités est inconnu
+     * @throws MatrixCommunicationException si le homeserver refuse la création
+     * @throws IllegalArgumentException     si le nom est vide
      */
     public ChatRoom handle(String creatorLocalpart, String name, List<String> inviteLocalparts) {
         if (name == null || name.isBlank()) {

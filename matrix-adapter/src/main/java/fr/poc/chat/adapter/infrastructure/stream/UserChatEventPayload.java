@@ -3,15 +3,15 @@ package fr.poc.chat.adapter.infrastructure.stream;
 import fr.poc.chat.adapter.domain.model.UserChatEvent;
 
 /**
- * Wire format of the Server-Sent Events emitted by the adapter.
+ * Format de transport des événements Server-Sent Events émis par l'adapter.
  *
- * @param recipient       the chat user in whose timeline the message appeared
- * @param eventId         identifier assigned by the homeserver
- * @param roomId          the conversation the message belongs to
- * @param sender          fully qualified Matrix identity of the author
- * @param senderLocalpart the same identity reduced to its localpart
- * @param body            the clear text
- * @param sentAt          epoch milliseconds at which the homeserver recorded it
+ * @param recipient       l'utilisateur du chat dans la timeline duquel le message est apparu
+ * @param eventId         l'identifiant attribué par le homeserver
+ * @param roomId          la conversation à laquelle appartient le message
+ * @param sender          l'identité Matrix pleinement qualifiée de l'auteur
+ * @param senderLocalpart la même identité réduite à sa partie locale
+ * @param body            le texte en clair
+ * @param sentAt          la date, en millisecondes depuis l'epoch, à laquelle le homeserver l'a enregistré
  */
 public record UserChatEventPayload(String recipient,
                                    String eventId,
@@ -22,8 +22,8 @@ public record UserChatEventPayload(String recipient,
                                    long sentAt) {
 
     /**
-     * @param event the relayed event
-     * @return its wire representation
+     * @param event l'événement relayé
+     * @return sa représentation de transport
      */
     public static UserChatEventPayload from(UserChatEvent event) {
         return new UserChatEventPayload(

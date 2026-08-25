@@ -1,6 +1,5 @@
 /**
- * Application services: the behaviour shared by several use cases, so that no use case ever has
- * to call another one.
+ * Services applicatifs : le comportement partagé par plusieurs use cases, afin qu'aucun use case
+ * n'ait jamais à en appeler un autre.
  */
 package fr.poc.chat.bff.application.service;
-

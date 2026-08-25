@@ -4,12 +4,12 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 /**
- * Body of {@code POST /api/v1/messages}.
+ * Corps de {@code POST /api/v1/rooms/{roomId}/messages}.
  *
- * <p>The author is not part of it: it is read from the {@code X-Chat-User} header, so that
- * identity and content never travel in the same place.
+ * <p>L'auteur n'en fait pas partie : il est lu dans l'en-tête {@code X-Chat-User}, de sorte que
+ * l'identité et le contenu ne voyagent jamais au même endroit.
  *
- * @param body the clear text to publish
+ * @param body le texte en clair à publier
  */
 public record SendMessageRequest(@NotBlank @Size(max = 2000) String body) {
 }

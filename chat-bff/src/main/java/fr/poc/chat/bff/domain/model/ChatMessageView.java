@@ -3,21 +3,21 @@ package fr.poc.chat.bff.domain.model;
 import java.time.Instant;
 
 /**
- * A message as the front-end needs it.
+ * Un message tel que le front-end en a besoin.
  *
- * <p>The BFF deliberately knows nothing of Matrix: the author is a plain user name, the one the
- * user logged in with, not a {@code @alice:localhost} identifier.
+ * <p>Le BFF ne sait volontairement rien de Matrix : l'auteur est un simple nom d'utilisateur,
+ * celui avec lequel la personne s'est connectée, pas un identifiant {@code @alice:localhost}.
  *
- * @param eventId identifier assigned by the chat backend, unique per message
- * @param roomId  the conversation the message belongs to
- * @param author  the user name of the author
- * @param body    the clear text
- * @param sentAt  when the backend recorded the message
+ * @param eventId l'identifiant attribué par le backend de chat, unique par message
+ * @param roomId  la conversation à laquelle appartient le message
+ * @param author  le nom d'utilisateur de l'auteur
+ * @param body    le texte en clair
+ * @param sentAt  la date à laquelle le backend a enregistré le message
  */
 public record ChatMessageView(String eventId, String roomId, String author, String body, Instant sentAt) {
 
     /**
-     * @throws IllegalArgumentException if the room, the author or the body is missing
+     * @throws IllegalArgumentException si le salon, l'auteur ou le corps manque
      */
     public ChatMessageView {
         if (roomId == null || roomId.isBlank()) {

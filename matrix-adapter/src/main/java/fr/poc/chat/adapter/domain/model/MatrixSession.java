@@ -1,20 +1,20 @@
 package fr.poc.chat.adapter.domain.model;
 
 /**
- * An authenticated Matrix session held by the adapter on behalf of a chat user.
+ * Session Matrix authentifiée, détenue par l'adapter pour le compte d'un utilisateur du chat.
  *
- * <p>Chat users never authenticate against Matrix themselves and never see an access token: the
- * adapter logs in for them and keeps the token server side, which is what allows the platform to
- * treat Matrix as an implementation detail.
+ * <p>Les utilisateurs ne s'authentifient jamais eux-mêmes auprès de Matrix et ne voient jamais de
+ * jeton d'accès : l'adapter se connecte à leur place et garde le jeton côté serveur. C'est ce qui
+ * permet à la plateforme de traiter Matrix comme un détail d'implémentation.
  *
- * @param userId      the Matrix identity this session acts as
- * @param accessToken the bearer token to replay on the Client-Server API; never leaves the adapter
- * @param deviceId    the device the homeserver associated with the session, may be {@code null}
+ * @param userId      l'identité Matrix sous laquelle agit cette session
+ * @param accessToken le jeton à rejouer sur l'API Client-Server ; ne quitte jamais l'adapter
+ * @param deviceId    l'appareil que le homeserver a associé à la session, éventuellement {@code null}
  */
 public record MatrixSession(MatrixUserId userId, String accessToken, String deviceId) {
 
     /**
-     * @throws IllegalArgumentException if the identity or the access token is missing
+     * @throws IllegalArgumentException si l'identité ou le jeton d'accès manque
      */
     public MatrixSession {
         if (userId == null) {

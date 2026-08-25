@@ -1,19 +1,19 @@
 /**
- * Adapter micro-service wrapping a Matrix homeserver.
+ * Micro-service adapter encapsulant un homeserver Matrix.
  *
- * <p>The module is split in four layers and the dependencies always point inwards, towards the
- * domain:
+ * <p>Le module est découpé en quatre couches, les dépendances pointant toujours vers l'intérieur,
+ * c'est-à-dire vers le domaine :
  * <ul>
- *   <li>{@code domain}: model and driven ports, plain Java;</li>
- *   <li>{@code application}: use cases and application services, plain Java;</li>
- *   <li>{@code infrastructure}: implementations of the ports and the Spring wiring;</li>
- *   <li>{@code presentation}: driving adapters (REST, event stream, service authentication).</li>
+ *   <li>{@code domain} : modèle et ports secondaires, en Java pur ;</li>
+ *   <li>{@code application} : use cases et services applicatifs, en Java pur ;</li>
+ *   <li>{@code infrastructure} : implémentations des ports et assemblage Spring ;</li>
+ *   <li>{@code presentation} : adaptateurs primaires (REST, flux d'événements, authentification
+ *       de service).</li>
  * </ul>
  *
- * <p>Its reason to exist is to keep the Matrix protocol out of the rest of the platform. What it
- * deliberately does <em>not</em> do is reimplement what Matrix already provides: rooms, membership
- * and encryption are the homeserver's, reached through a Pantalaimon proxy that terminates the
- * Olm/Megolm encryption on our own infrastructure. There is no cryptography in this module, and no
- * room table either.
+ * <p>Sa raison d'être est de tenir le protocole Matrix à l'écart du reste de la plateforme. Ce
+ * qu'il ne fait volontairement <em>pas</em>, c'est réimplémenter ce que Matrix fournit déjà : les
+ * salons et l'appartenance appartiennent au homeserver, et l'adapter ne tient aucune table de
+ * salons.
  */
 package fr.poc.chat.adapter;

@@ -12,16 +12,18 @@ import java.security.SecureRandom;
 import java.util.Base64;
 
 /**
- * Server side encryption of message bodies: AES-256-GCM with a key owned by the adapter.
+ * Chiffrement des corps de messages côté serveur : AES-256-GCM avec une clé qui appartient à
+ * l'adapter.
  *
- * <p>The homeserver therefore only ever stores ciphertext, while clients keep receiving clear text:
- * this is deliberately <em>not</em> end-to-end encryption.
+ * <p>Le homeserver ne stocke donc jamais que du chiffré, tandis que les clients continuent de
+ * recevoir du texte en clair : il ne s'agit volontairement <em>pas</em> de chiffrement de bout en
+ * bout.
  *
- * <p>GCM is an authenticated mode, so a body tampered with in the homeserver's database fails to
- * decrypt rather than coming back altered. A fresh random IV per message means the same text never
- * produces the same ciphertext twice.
+ * <p>GCM est un mode authentifié : un corps altéré dans la base du homeserver échoue au
+ * déchiffrement au lieu de revenir modifié. Un vecteur d'initialisation aléatoire par message fait
+ * que le même texte ne produit jamais deux fois le même chiffré.
  *
- * <p>Wire format: {@code enc:v1:base64(iv ‖ ciphertext ‖ tag)}.
+ * <p>Format : {@code enc:v1:base64(iv ‖ chiffré ‖ tag)}.
  */
 public class AesGcmMessageCipher implements MessageCipherPort {
 
@@ -34,10 +36,10 @@ public class AesGcmMessageCipher implements MessageCipherPort {
     private final SecureRandom random = new SecureRandom();
 
     /**
-     * @param base64Key the AES key, 32 bytes, base64 encoded
-     * @throws IllegalArgumentException if the key is not valid base64 or not 32 bytes long, so
-     *                                  that a misconfigured key fails at startup rather than on
-     *                                  the first message
+     * @param base64Key la clé AES, 32 octets, encodée en base64
+     * @throws IllegalArgumentException si la clé n'est pas du base64 valide ou ne fait pas 32
+     *                                  octets, afin qu'une clé mal configurée échoue au démarrage
+     *                                  plutôt qu'au premier message
      */
     public AesGcmMessageCipher(String base64Key) {
         byte[] rawKey = Base64.getDecoder().decode(base64Key);

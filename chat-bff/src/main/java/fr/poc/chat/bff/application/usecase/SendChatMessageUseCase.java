@@ -7,10 +7,12 @@ import fr.poc.chat.bff.domain.model.ChatMessageView;
 import fr.poc.chat.bff.domain.port.ChatBackendPort;
 
 /**
- * Forwards what an authenticated user typed to the chat backend, in one of their conversations.
+ * Transmet au backend de chat ce qu'un utilisateur authentifié a saisi, dans l'une de ses
+ * conversations.
  *
- * <p>Nothing is echoed to the browsers from here: the message comes back through the event stream
- * once Matrix has stored it, which guarantees that what is displayed is really what was persisted.
+ * <p>Rien n'est renvoyé en écho aux navigateurs depuis ici : le message revient par le flux
+ * d'événements une fois que Matrix l'a stocké, ce qui garantit que ce qui s'affiche est bien ce
+ * qui a été persisté.
  */
 public class SendChatMessageUseCase {
 
@@ -18,8 +20,8 @@ public class SendChatMessageUseCase {
     private final UserRoomsService userRooms;
 
     /**
-     * @param backend   the chat backend to publish to
-     * @param userRooms checks the conversation belongs to the user
+     * @param backend   le backend de chat sur lequel publier
+     * @param userRooms vérifie que la conversation appartient bien à l'utilisateur
      */
     public SendChatMessageUseCase(ChatBackendPort backend, UserRoomsService userRooms) {
         this.backend = backend;
@@ -27,13 +29,13 @@ public class SendChatMessageUseCase {
     }
 
     /**
-     * @param chatUser the authenticated author, taken from the session and never from the payload
-     * @param roomId   the conversation to publish in
-     * @param body     the text typed by the user; surrounding whitespace is trimmed
-     * @return the acknowledged message
-     * @throws IllegalArgumentException        if the body is blank
-     * @throws RoomNotFoundException           if the conversation is not one of the user's
-     * @throws ChatBackendUnavailableException if the backend is unreachable
+     * @param chatUser l'auteur authentifié, pris dans la session et jamais dans le message reçu
+     * @param roomId   la conversation dans laquelle publier
+     * @param body     le texte saisi par l'utilisateur ; les espaces de bordure sont retirés
+     * @return le message acquitté
+     * @throws IllegalArgumentException        si le corps est vide
+     * @throws RoomNotFoundException           si la conversation n'est pas l'une des siennes
+     * @throws ChatBackendUnavailableException si le backend est injoignable
      */
     public ChatMessageView handle(String chatUser, String roomId, String body) {
         if (body == null || body.isBlank()) {

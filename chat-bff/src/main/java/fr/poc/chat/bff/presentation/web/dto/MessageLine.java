@@ -6,15 +6,15 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
 /**
- * A history line, ready to be rendered by Thymeleaf.
+ * Une ligne d'historique, prête à être rendue par Thymeleaf.
  *
- * <p>Formatting happens here rather than in the template, so the view stays free of any logic.
- * The time zone is the server's, which is why the containers run with an explicit {@code TZ}.
+ * <p>Le formatage a lieu ici plutôt que dans le gabarit, afin que la vue reste dépourvue de
+ * logique. Le fuseau horaire est celui du serveur, d'où le {@code TZ} explicite des conteneurs.
  *
- * @param author user name of the author
- * @param body   the clear text
- * @param time   the sending time, already formatted as {@code HH:mm}
- * @param mine   whether the line was written by the user currently reading the page
+ * @param author le nom d'utilisateur de l'auteur
+ * @param body   le texte en clair
+ * @param time   l'heure d'envoi, déjà formatée en {@code HH:mm}
+ * @param mine   indique si la ligne a été écrite par l'utilisateur qui lit la page
  */
 public record MessageLine(String author, String body, String time, boolean mine) {
 
@@ -22,9 +22,9 @@ public record MessageLine(String author, String body, String time, boolean mine)
             .withZone(ZoneId.systemDefault());
 
     /**
-     * @param message     the message to render
-     * @param currentUser the user reading the page, to tell their own lines apart
-     * @return the formatted line
+     * @param message     le message à rendre
+     * @param currentUser l'utilisateur qui lit la page, pour distinguer ses propres lignes
+     * @return la ligne formatée
      */
     public static MessageLine from(ChatMessageView message, String currentUser) {
         return new MessageLine(message.author(),

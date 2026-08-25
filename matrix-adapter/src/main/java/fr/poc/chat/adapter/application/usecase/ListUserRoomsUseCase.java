@@ -9,7 +9,7 @@ import fr.poc.chat.adapter.domain.model.ChatRoom;
 import java.util.List;
 
 /**
- * Lists the conversations of a user, as Matrix knows them.
+ * Liste les conversations d'un utilisateur, telles que Matrix les connaît.
  */
 public class ListUserRoomsUseCase {
 
@@ -17,8 +17,8 @@ public class ListUserRoomsUseCase {
     private final RoomMembershipService memberships;
 
     /**
-     * @param sessions    resolves the user's Matrix session
-     * @param memberships asks the homeserver for the joined rooms
+     * @param sessions    résout la session Matrix de l'utilisateur
+     * @param memberships interroge le homeserver sur les salons rejoints
      */
     public ListUserRoomsUseCase(MatrixSessionService sessions, RoomMembershipService memberships) {
         this.sessions = sessions;
@@ -26,10 +26,10 @@ public class ListUserRoomsUseCase {
     }
 
     /**
-     * @param localpart the chat user asking
-     * @return the rooms that user has joined, ordered by name
-     * @throws UnknownChatUserException     if the user is not an authorised chat user
-     * @throws MatrixCommunicationException if the homeserver cannot be read
+     * @param localpart l'utilisateur du chat qui interroge
+     * @return les salons qu'il a rejoints, triés par nom
+     * @throws UnknownChatUserException     si l'utilisateur n'est pas autorisé
+     * @throws MatrixCommunicationException si le homeserver ne peut pas être interrogé
      */
     public List<ChatRoom> handle(String localpart) {
         return memberships.roomsOf(sessions.sessionOf(localpart));

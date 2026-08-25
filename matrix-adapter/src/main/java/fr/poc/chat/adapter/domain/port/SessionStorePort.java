@@ -5,30 +5,30 @@ import fr.poc.chat.adapter.domain.model.MatrixSession;
 import java.util.Optional;
 
 /**
- * Driven port keeping the Matrix sessions the adapter opened, so that one login serves many
- * messages.
+ * Port secondaire conservant les sessions Matrix ouvertes par l'adapter, afin qu'une seule
+ * connexion serve de nombreux messages.
  */
 public interface SessionStorePort {
 
     /**
-     * @param localpart the Matrix localpart of the chat user
-     * @return the session held for that user, or {@link Optional#empty()} if none is open
+     * @param localpart la partie locale Matrix de l'utilisateur du chat
+     * @return la session détenue pour cet utilisateur, ou {@link Optional#empty()} s'il n'y en a pas
      */
     Optional<MatrixSession> findByLocalpart(String localpart);
 
     /**
-     * Stores the session of a user, replacing any previous one.
+     * Enregistre la session d'un utilisateur, en remplaçant celle qui existait éventuellement.
      *
-     * @param localpart the Matrix localpart of the chat user
-     * @param session   the freshly opened session
+     * @param localpart la partie locale Matrix de l'utilisateur du chat
+     * @param session   la session fraîchement ouverte
      */
     void save(String localpart, MatrixSession session);
 
     /**
-     * Forgets the session of a user, typically because the homeserver invalidated its token; the
-     * next call needing it will log in again.
+     * Oublie la session d'un utilisateur, typiquement parce que le homeserver a invalidé son
+     * jeton ; le prochain appel qui en aura besoin se reconnectera.
      *
-     * @param localpart the Matrix localpart of the chat user
+     * @param localpart la partie locale Matrix de l'utilisateur du chat
      */
     void evict(String localpart);
 }

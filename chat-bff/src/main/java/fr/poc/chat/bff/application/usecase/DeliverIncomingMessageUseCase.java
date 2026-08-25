@@ -4,25 +4,25 @@ import fr.poc.chat.bff.domain.model.ChatMessageView;
 import fr.poc.chat.bff.domain.port.ChatPushPort;
 
 /**
- * Hands a message the chat backend just relayed to the browsers of its recipient.
+ * Remet aux navigateurs de son destinataire un message que le backend de chat vient de relayer.
  *
- * <p>This is the inbound half of the round trip: the message reaching this use case has already
- * been accepted, encrypted, stored and read back by Matrix, in the timeline of that very user.
+ * <p>C'est la moitié entrante de l'aller-retour : le message qui parvient à ce use case a déjà été
+ * accepté, chiffré, stocké et relu par Matrix, dans la timeline de cet utilisateur précisément.
  */
 public class DeliverIncomingMessageUseCase {
 
     private final ChatPushPort push;
 
     /**
-     * @param push where connected browsers are reached
+     * @param push l'endroit par lequel les navigateurs connectés sont atteints
      */
     public DeliverIncomingMessageUseCase(ChatPushPort push) {
         this.push = push;
     }
 
     /**
-     * @param recipient the user the message is destined to
-     * @param message   the message to display
+     * @param recipient l'utilisateur auquel le message est destiné
+     * @param message   le message à afficher
      */
     public void handle(String recipient, ChatMessageView message) {
         push.pushToUser(recipient, message);

@@ -11,7 +11,7 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.web.client.RestClient;
 
 /**
- * Binds the driven ports of the BFF to the adapter micro-service.
+ * Relie les ports secondaires du BFF au micro-service adapter.
  */
 @Configuration
 @EnableConfigurationProperties(ChatAdapterProperties.class)

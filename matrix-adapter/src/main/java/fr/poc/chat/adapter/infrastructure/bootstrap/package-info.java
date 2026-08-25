@@ -1,5 +1,5 @@
 /**
- * Startup concerns: provisioning the homeserver, then draining its timeline forever.
+ * Préoccupations de démarrage : provisionner le homeserver, puis drainer indéfiniment les
+ * timelines.
  */
 package fr.poc.chat.adapter.infrastructure.bootstrap;
-

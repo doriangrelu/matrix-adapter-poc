@@ -3,20 +3,21 @@ package fr.poc.chat.adapter.domain.model;
 import java.util.List;
 
 /**
- * Outcome of one long-polling sync round against the homeserver, for one user.
+ * Résultat d'un tour de synchronisation long-polling contre le homeserver, pour un utilisateur.
  *
- * <p>Matrix streams its timeline through a cursor: each round returns what happened since the
- * previous cursor, plus the cursor to use next. The events still carry their stored (ciphered)
- * bodies, and the invitations are the rooms the user has been invited to but has not joined yet.
+ * <p>Matrix diffuse sa timeline au moyen d'un curseur : chaque tour renvoie ce qui s'est passé
+ * depuis le curseur précédent, plus le curseur à utiliser ensuite. Les événements portent encore
+ * leur corps stocké, donc chiffré, et les invitations sont les salons auxquels l'utilisateur a été
+ * convié sans les avoir encore rejoints.
  *
- * @param nextBatch   the cursor to hand over to the next sync call
- * @param events      the message events received during this round, never {@code null}
- * @param invitations the rooms the user is currently invited to, never {@code null}
+ * @param nextBatch   le curseur à passer à l'appel de synchronisation suivant
+ * @param events      les événements de message reçus pendant ce tour, jamais {@code null}
+ * @param invitations les salons auxquels l'utilisateur est actuellement invité, jamais {@code null}
  */
 public record SyncResult(String nextBatch, List<RoomEvent> events, List<RoomId> invitations) {
 
     /**
-     * Defensively copies the lists, and turns {@code null} ones into empty ones.
+     * Recopie défensivement les listes et remplace celles à {@code null} par des listes vides.
      */
     public SyncResult {
         events = events == null ? List.of() : List.copyOf(events);

@@ -1,16 +1,17 @@
 package fr.poc.chat.adapter.domain.exception;
 
 /**
- * A user aimed at a room they have not joined.
+ * Un utilisateur a visé un salon qu'il n'a pas rejoint.
  *
- * <p>Membership is decided by Matrix; this exception only gives that refusal a name, so that the
- * presentation layer can answer {@code 403} instead of relaying a homeserver error.
+ * <p>L'appartenance est décidée par Matrix ; cette exception ne fait que donner un nom à ce refus,
+ * pour que la couche de présentation réponde {@code 403} au lieu de relayer une erreur du
+ * homeserver.
  */
 public class RoomNotAccessibleException extends ChatDomainException {
 
     /**
-     * @param localpart the user who was refused
-     * @param roomId    the room they aimed at
+     * @param localpart l'utilisateur qui a été refusé
+     * @param roomId    le salon qu'il visait
      */
     public RoomNotAccessibleException(String localpart, String roomId) {
         super("User " + localpart + " is not a member of room " + roomId);

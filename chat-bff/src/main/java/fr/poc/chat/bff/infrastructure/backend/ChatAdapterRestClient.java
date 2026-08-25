@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Implements the chat port by calling the adapter micro-service over HTTP.
+ * Implémente le port de chat en appelant le micro-service adapter en HTTP.
  */
 public class ChatAdapterRestClient implements ChatBackendPort {
 
@@ -22,7 +22,7 @@ public class ChatAdapterRestClient implements ChatBackendPort {
     private final RestClient restClient;
 
     /**
-     * @param restClient client pointing at the adapter, already carrying the service token
+     * @param restClient le client pointant sur l'adapter, portant déjà le jeton de service
      */
     public ChatAdapterRestClient(RestClient restClient) {
         this.restClient = restClient;

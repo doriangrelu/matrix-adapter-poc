@@ -20,8 +20,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Wires the application layer. Use cases and application services stay free of any framework
- * annotation: only this configuration knows about Spring.
+ * Assemble la couche applicative. Les use cases et les services applicatifs restent dépourvus de
+ * toute annotation de framework : seule cette configuration connaît Spring.
  */
 @Configuration
 public class ApplicationLayerConfiguration {

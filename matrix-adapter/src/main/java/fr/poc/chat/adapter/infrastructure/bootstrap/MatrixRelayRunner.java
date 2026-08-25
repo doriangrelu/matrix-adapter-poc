@@ -14,11 +14,13 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Drives the background concerns of the adapter: registering the chat users at boot (the
- * homeserver may still be starting, hence the retries) then draining one Matrix timeline per user.
+ * Pilote les traitements de fond de l'adapter : enregistrer les utilisateurs du chat au démarrage
+ * (le homeserver peut être encore en train de démarrer, d'où les tentatives répétées), puis
+ * drainer une timeline Matrix par utilisateur.
  *
- * <p>One thread per user is what makes multi-room work without any routing logic: whatever appears
- * in a user's sync is, by construction, something Matrix decided they may see.
+ * <p>Un fil d'exécution par utilisateur est ce qui rend le multi-salons possible sans aucune
+ * logique de routage : ce qui apparaît dans la synchronisation d'un utilisateur est, par
+ * construction, quelque chose que Matrix l'a autorisé à voir.
  */
 @Component
 public class MatrixRelayRunner implements ApplicationRunner {
@@ -34,8 +36,8 @@ public class MatrixRelayRunner implements ApplicationRunner {
     private Thread supervisor;
 
     /**
-     * @param provisionChatUsers registers the chat users on the homeserver
-     * @param relayUserEvents    drains one user's timeline, one round per call
+     * @param provisionChatUsers enregistre les utilisateurs du chat sur le homeserver
+     * @param relayUserEvents    draine la timeline d'un utilisateur, un tour par appel
      */
     public MatrixRelayRunner(ProvisionChatUsersUseCase provisionChatUsers,
                              RelayUserEventsUseCase relayUserEvents) {
@@ -44,10 +46,10 @@ public class MatrixRelayRunner implements ApplicationRunner {
     }
 
     /**
-     * Starts provisioning on its own daemon thread, so that a homeserver slow to boot never delays
-     * the readiness of the micro-service.
+     * Lance le provisionnement sur son propre fil démon, afin qu'un homeserver lent à démarrer ne
+     * retarde jamais la disponibilité du micro-service.
      *
-     * @param args the application arguments, unused
+     * @param args les arguments de l'application, inutilisés
      */
     @Override
     public void run(ApplicationArguments args) {
@@ -105,7 +107,8 @@ public class MatrixRelayRunner implements ApplicationRunner {
     }
 
     /**
-     * Interrupts every relay so that a shutdown is not held back by a sync call in flight.
+     * Interrompt chaque relais afin qu'un arrêt ne soit pas retenu par une synchronisation en
+     * cours.
      */
     @PreDestroy
     public void stop() {

@@ -4,16 +4,16 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import fr.poc.chat.bff.domain.model.ChatRoomView;
 
 /**
- * Wire format of a conversation as the adapter returns it.
+ * Format de transport d'une conversation telle que la renvoie l'adapter.
  *
- * @param roomId identifier assigned by the chat backend
- * @param name   display name of the conversation
+ * @param roomId l'identifiant attribué par le backend de chat
+ * @param name   le nom affiché de la conversation
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record AdapterRoomPayload(String roomId, String name) {
 
     /**
-     * @return the same conversation expressed in the BFF's own model
+     * @return la même conversation exprimée dans le modèle propre au BFF
      */
     public ChatRoomView toDomain() {
         return new ChatRoomView(roomId, name);

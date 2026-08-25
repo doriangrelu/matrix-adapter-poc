@@ -1,13 +1,13 @@
 package fr.poc.chat.bff.presentation.ws.dto;
 
 /**
- * Frame sent by the browsers on {@code /app/chat.send}.
+ * Trame envoyée par les navigateurs sur {@code /app/chat.send}.
  *
- * <p>It carries the conversation and the text, never an author: the BFF trusts only the principal
- * of the STOMP session.
+ * <p>Elle porte la conversation et le texte, jamais d'auteur : le BFF ne fait confiance qu'au
+ * principal de la session STOMP.
  *
- * @param roomId the conversation to publish in
- * @param body   the text typed by the user
+ * @param roomId la conversation dans laquelle publier
+ * @param body   le texte saisi par l'utilisateur
  */
 public record SendMessageRequest(String roomId, String body) {
 }

@@ -28,10 +28,11 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Implements the Matrix driven port over the Client-Server API v3 of a Synapse homeserver.
+ * Implémente le port Matrix au-dessus de l'API Client-Server v3 d'un homeserver Synapse.
  *
- * <p>Every Matrix specific detail — endpoints, JSON shapes, transaction ids — is confined here.
- * Message bodies pass through untouched: they are already ciphertext by the time they arrive.
+ * <p>Tout ce qui est propre à Matrix — points d'entrée, formes JSON, identifiants de transaction —
+ * est confiné ici. Les corps de messages passent sans être touchés : ils sont déjà chiffrés
+ * lorsqu'ils arrivent.
  */
 public class MatrixHttpGateway implements MatrixGatewayPort {
 
@@ -42,8 +43,8 @@ public class MatrixHttpGateway implements MatrixGatewayPort {
     private final RestClient restClient;
 
     /**
-     * @param restClient client pointing at the homeserver, configured with a read timeout long
-     *                   enough to hold a {@code /sync} long poll
+     * @param restClient le client pointant sur le homeserver, configuré avec un délai de lecture
+     *                   assez long pour tenir un long-polling {@code /sync}
      */
     public MatrixHttpGateway(RestClient restClient) {
         this.restClient = restClient;
@@ -252,7 +253,8 @@ public class MatrixHttpGateway implements MatrixGatewayPort {
     }
 
     /**
-     * Reads the display name from the room state, falling back to the room id for unnamed rooms.
+     * Lit le nom affiché depuis l'état du salon, en retombant sur son identifiant pour les salons
+     * sans nom.
      */
     private String readRoomName(MatrixSession session, RoomId roomId) {
         try {
@@ -263,7 +265,7 @@ public class MatrixHttpGateway implements MatrixGatewayPort {
                     .body(JsonNode.class);
             return state == null ? null : state.path("name").asText(null);
         } catch (RestClientResponseException exception) {
-            // A room with no name is a normal case, not a failure.
+            // Un salon sans nom est un cas normal, pas un échec.
             return null;
         }
     }
