@@ -1,26 +1,22 @@
 package fr.poc.chat.adapter.infrastructure.config;
 
-import fr.poc.chat.adapter.domain.port.ChatEventPublisherPort;
-import fr.poc.chat.adapter.domain.port.ChatUserDirectoryPort;
 import fr.poc.chat.adapter.domain.port.MatrixGatewayPort;
 import fr.poc.chat.adapter.domain.port.MessageCipherPort;
-import fr.poc.chat.adapter.domain.port.SessionStorePort;
 import fr.poc.chat.adapter.infrastructure.crypto.AesGcmMessageCipher;
-import fr.poc.chat.adapter.infrastructure.directory.PropertiesChatUserDirectory;
-import fr.poc.chat.adapter.infrastructure.matrix.SynapseHttpGateway;
-import fr.poc.chat.adapter.infrastructure.messaging.StompChatEventPublisher;
-import fr.poc.chat.adapter.infrastructure.store.InMemorySessionStore;
+import fr.poc.chat.adapter.infrastructure.matrix.MatrixHttpGateway;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
-import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.web.client.RestClient;
 
 import java.time.Duration;
 
 /**
  * Binds the driven ports of the domain to their technical implementations.
+ *
+ * <p>The persistence adapters are Spring Data repositories, discovered by component scanning; only
+ * the Matrix gateway and the cipher need assembling here.
  */
 @Configuration
 @EnableConfigurationProperties({MatrixProperties.class, AdapterProperties.class})
@@ -41,26 +37,11 @@ public class MatrixInfrastructureConfiguration {
 
     @Bean
     public MatrixGatewayPort matrixGatewayPort(RestClient matrixRestClient) {
-        return new SynapseHttpGateway(matrixRestClient);
+        return new MatrixHttpGateway(matrixRestClient);
     }
 
     @Bean
     public MessageCipherPort messageCipherPort(AdapterProperties properties) {
         return new AesGcmMessageCipher(properties.crypto().key());
-    }
-
-    @Bean
-    public SessionStorePort sessionStorePort() {
-        return new InMemorySessionStore();
-    }
-
-    @Bean
-    public ChatUserDirectoryPort chatUserDirectoryPort(MatrixProperties properties) {
-        return new PropertiesChatUserDirectory(properties);
-    }
-
-    @Bean
-    public ChatEventPublisherPort chatEventPublisherPort(SimpMessagingTemplate messagingTemplate) {
-        return new StompChatEventPublisher(messagingTemplate);
     }
 }

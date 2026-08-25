@@ -15,9 +15,9 @@ import java.security.Principal;
 /**
  * Driving adapter for the STOMP frames coming from the browsers.
  *
- * <p>The author is never read from the payload: it is the principal Spring Security attached to
- * the session during the WebSocket handshake, so a user cannot post as somebody else even by
- * crafting their own frames.
+ * <p>The frame names the conversation, never the author: the author is the principal Spring
+ * Security attached to the session, and whether that user may post in that conversation is settled
+ * further down by Matrix.
  */
 @Controller
 public class ChatStompController {
@@ -36,15 +36,15 @@ public class ChatStompController {
     /**
      * Handles {@code /app/chat.send}.
      *
-     * <p>Returns nothing on purpose: the message reaches every browser, sender included, through
-     * the relay once the homeserver has stored it.
+     * <p>Returns nothing on purpose: the message reaches every member's browser, sender included,
+     * through the event stream once Matrix has stored it.
      *
-     * @param request   the text typed by the user
+     * @param request   the conversation and the text typed by the user
      * @param principal the authenticated author
      */
     @MessageMapping("/chat.send")
     public void send(@Payload SendMessageRequest request, Principal principal) {
-        sendChatMessage.handle(principal.getName(), request.body());
+        sendChatMessage.handle(principal.getName(), request.roomId(), request.body());
     }
 
     /**

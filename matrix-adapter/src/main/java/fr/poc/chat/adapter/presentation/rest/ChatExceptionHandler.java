@@ -1,6 +1,7 @@
 package fr.poc.chat.adapter.presentation.rest;
 
 import fr.poc.chat.adapter.domain.exception.MatrixCommunicationException;
+import fr.poc.chat.adapter.domain.exception.RoomNotAccessibleException;
 import fr.poc.chat.adapter.domain.exception.UnknownChatUserException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,6 +26,18 @@ public class ChatExceptionHandler {
      */
     @ExceptionHandler(UnknownChatUserException.class)
     public ProblemDetail onUnknownUser(UnknownChatUserException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, exception.getMessage());
+    }
+
+    /**
+     * A user aimed at a room they have not joined: {@code 403}. Matrix would refuse it too, but
+     * saying so here keeps the answer explicit.
+     *
+     * @param exception the refused access
+     * @return the problem detail sent back
+     */
+    @ExceptionHandler(RoomNotAccessibleException.class)
+    public ProblemDetail onRoomNotAccessible(RoomNotAccessibleException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, exception.getMessage());
     }
 

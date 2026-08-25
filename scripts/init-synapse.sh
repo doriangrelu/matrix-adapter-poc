@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Generates the Synapse signing key / log config, then installs the POC homeserver.yaml.
+# Generates the Synapse signing key and installs the POC configuration.
 # Run once before the first "docker compose up".
 set -euo pipefail
 
@@ -13,4 +13,4 @@ docker compose -f "$ROOT/docker-compose.yml" run --rm synapse generate
 echo "Installing the POC homeserver.yaml..."
 cp -f "$ROOT/synapse/homeserver.yaml" "$ROOT/synapse-data/homeserver.yaml"
 
-echo "Done. Start the stack with: docker compose up --build"
+echo "Done. Start the stack with: docker compose up --build -d"

@@ -13,10 +13,15 @@ import java.util.Base64;
 
 /**
  * Server side encryption of message bodies: AES-256-GCM with a key owned by the adapter.
- * <p>
- * The homeserver therefore only ever stores ciphertext, while clients keep receiving clear text:
+ *
+ * <p>The homeserver therefore only ever stores ciphertext, while clients keep receiving clear text:
  * this is deliberately <em>not</em> end-to-end encryption.
- * Wire format: {@code enc:v1:base64(iv || ciphertext || tag)}.
+ *
+ * <p>GCM is an authenticated mode, so a body tampered with in the homeserver's database fails to
+ * decrypt rather than coming back altered. A fresh random IV per message means the same text never
+ * produces the same ciphertext twice.
+ *
+ * <p>Wire format: {@code enc:v1:base64(iv ‖ ciphertext ‖ tag)}.
  */
 public class AesGcmMessageCipher implements MessageCipherPort {
 

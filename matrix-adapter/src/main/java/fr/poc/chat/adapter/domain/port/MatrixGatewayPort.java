@@ -1,6 +1,7 @@
 package fr.poc.chat.adapter.domain.port;
 
 import fr.poc.chat.adapter.domain.exception.MatrixCommunicationException;
+import fr.poc.chat.adapter.domain.model.ChatRoom;
 import fr.poc.chat.adapter.domain.model.MatrixSession;
 import fr.poc.chat.adapter.domain.model.RoomEvent;
 import fr.poc.chat.adapter.domain.model.RoomId;
@@ -12,15 +13,17 @@ import java.util.Optional;
 /**
  * Driven port: everything the adapter needs from a Matrix homeserver.
  *
- * <p>The Client-Server API vocabulary stops here. Implementations live in the infrastructure
- * layer and are free to speak HTTP, gRPC or anything else; they signal any technical failure with
- * a {@link MatrixCommunicationException} so that the use cases never see a transport exception.
+ * <p>Rooms and membership are the homeserver's business, not the adapter's — this port asks, it
+ * never decides. Message bodies, on the other hand, cross it already encrypted: this interface
+ * knows nothing about their content.
+ *
+ * <p>Technical failures are reported as {@link MatrixCommunicationException} so that the use cases
+ * never see a transport exception.
  */
 public interface MatrixGatewayPort {
 
     /**
-     * Registers a user on the homeserver, doing nothing if the localpart is already taken, so
-     * that provisioning can run at every boot.
+     * Registers a user, doing nothing if the localpart is already taken.
      *
      * @param localpart the Matrix localpart to create
      * @param password  the password to set
@@ -39,23 +42,34 @@ public interface MatrixGatewayPort {
     Optional<MatrixSession> login(String localpart, String password);
 
     /**
-     * Looks up the room hidden behind a human readable alias.
+     * Lists the rooms the session holder has joined, with their display names.
      *
-     * @param fullAlias the alias, domain included, e.g. {@code #poc-chat:localhost}
-     * @return the room, or {@link Optional#empty()} if no room carries that alias yet
+     * @param session the session to inspect
+     * @return the joined rooms, ordered by name
+     * @throws MatrixCommunicationException if the homeserver cannot be read
      */
-    Optional<RoomId> resolveAlias(String fullAlias);
+    List<ChatRoom> listJoinedRooms(MatrixSession session);
 
     /**
-     * Creates a room owned by the session holder.
+     * Creates a private room and invites the given users.
      *
-     * @param session         the session creating the room
-     * @param aliasLocalpart  the local part of the alias to publish, e.g. {@code poc-chat}
-     * @param displayName     the human readable name of the room
-     * @return the identifier the homeserver assigned to the new room
+     * @param session  the session creating the room
+     * @param name     the display name of the room
+     * @param invitees fully qualified Matrix identities to invite, possibly empty
+     * @return the created room
      * @throws MatrixCommunicationException if the creation fails
      */
-    RoomId createRoom(MatrixSession session, String aliasLocalpart, String displayName);
+    ChatRoom createRoom(MatrixSession session, String name, List<String> invitees);
+
+    /**
+     * Invites a user to a room the session holder is a member of.
+     *
+     * @param session the session issuing the invitation
+     * @param roomId  the room to invite into
+     * @param userId  the fully qualified Matrix identity to invite
+     * @throws MatrixCommunicationException if the homeserver refuses the invitation
+     */
+    void invite(MatrixSession session, RoomId roomId, String userId);
 
     /**
      * Makes the session holder a member of a room; joining twice is harmless.
@@ -74,7 +88,8 @@ public interface MatrixGatewayPort {
      * @param protectedBody the body <em>already</em> encrypted by the application layer; this port
      *                      never ciphers anything itself
      * @return the identifier the homeserver assigned to the created event
-     * @throws MatrixCommunicationException if the message cannot be delivered
+     * @throws MatrixCommunicationException if the message cannot be delivered, in particular when
+     *                                      the user is not a member of the room
      */
     String sendMessage(MatrixSession session, RoomId roomId, String protectedBody);
 
@@ -90,14 +105,14 @@ public interface MatrixGatewayPort {
     List<RoomEvent> fetchHistory(MatrixSession session, RoomId roomId, int limit);
 
     /**
-     * Long-polls the homeserver for new events. The call blocks until something happens or the
-     * timeout expires, so it is meant to be driven by a dedicated thread.
+     * Long-polls the homeserver for what is new in <em>every</em> room of the session holder.
+     * The call blocks until something happens or the timeout expires.
      *
      * @param session       the session draining the timeline
      * @param since         the cursor returned by the previous round; {@code null} means "start
      *                      from now", in which case the returned events must be discarded
      * @param timeoutMillis how long the homeserver may hold the request open
-     * @return the new cursor and the events that occurred
+     * @return the new cursor, the events and the pending invitations
      * @throws MatrixCommunicationException if the round fails
      */
     SyncResult sync(MatrixSession session, String since, int timeoutMillis);

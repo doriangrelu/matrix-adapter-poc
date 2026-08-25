@@ -6,11 +6,20 @@ spring:
     name: chat-bff
   thymeleaf:
     cache: false
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/chatpoc}
+    username: ${DB_USERNAME:chatpoc}
+    password: ${DB_PASSWORD:chatpoc}
+  session:
+    # HTTP sessions live in PostgreSQL, not in the servlet container.
+    store-type: jdbc
+    jdbc:
+      # The schema is owned by the database container.
+      initialize-schema: never
 
 chat:
   adapter:
     base-url: ${ADAPTER_BASE_URL:http://localhost:8081}
-    websocket-url: ${ADAPTER_WS_URL:ws://localhost:8081/ws}
     service-token: ${ADAPTER_SERVICE_TOKEN:poc-shared-service-token}
     history-size: 50
 

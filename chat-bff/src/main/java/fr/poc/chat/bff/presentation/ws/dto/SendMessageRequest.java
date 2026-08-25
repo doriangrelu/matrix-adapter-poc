@@ -3,10 +3,11 @@ package fr.poc.chat.bff.presentation.ws.dto;
 /**
  * Frame sent by the browsers on {@code /app/chat.send}.
  *
- * <p>It carries the text and nothing else: any author found in an incoming frame would be ignored,
- * since the BFF trusts only the principal of the STOMP session.
+ * <p>It carries the conversation and the text, never an author: the BFF trusts only the principal
+ * of the STOMP session.
  *
- * @param body the text typed by the user
+ * @param roomId the conversation to publish in
+ * @param body   the text typed by the user
  */
-public record SendMessageRequest(String body) {
+public record SendMessageRequest(String roomId, String body) {
 }

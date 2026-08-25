@@ -32,6 +32,15 @@ class AesGcmMessageCipherTest {
     }
 
     @Test
+    void should_reject_a_tampered_cipher_text() {
+        String cipherText = cipher.encrypt("message intact");
+        String tampered = cipherText.substring(0, cipherText.length() - 4) + "AAA=";
+
+        assertThatThrownBy(() -> cipher.decrypt(tampered))
+                .hasMessageContaining("Unable to decrypt");
+    }
+
+    @Test
     void should_reject_a_key_of_the_wrong_size() {
         assertThatThrownBy(() -> new AesGcmMessageCipher("c2hvcnQta2V5"))
                 .isInstanceOf(IllegalArgumentException.class);

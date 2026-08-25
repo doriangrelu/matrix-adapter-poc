@@ -6,6 +6,11 @@ package fr.poc.chat.adapter.domain.port;
  * <p>The key belongs to the adapter: clients never hold it, so this is <em>not</em> end-to-end
  * encryption. What it buys is that the homeserver, its database and its backups only ever contain
  * ciphertext; what it does not buy is confidentiality against whoever operates the adapter.
+ *
+ * <p>Matrix has its own end-to-end encryption, but reaching it from Java would mean an Olm/Megolm
+ * implementation that does not exist on this platform — libolm is end of life, and the proxy that
+ * used to fill that gap (Pantalaimon) is archived. Encrypting the bodies ourselves is the honest
+ * way to keep the homeserver blind while the crypto stays on our side.
  */
 public interface MessageCipherPort {
 

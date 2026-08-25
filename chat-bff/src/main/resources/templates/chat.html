@@ -10,7 +10,8 @@
 <header class="topbar">
     <div>
         <strong>POC Chat Matrix</strong>
-        <span class="room" th:text="${roomId} ?: 'salon en cours de création'">!room:localhost</span>
+        <span class="room" th:if="${selected}" th:text="${selected.name}">salon</span>
+        <span class="lock" title="Corps des messages chiffrés en AES-256-GCM avant stockage sur Synapse">🔒</span>
     </div>
     <div class="identity">
         <span class="badge" th:text="${currentUser}">user</span>
@@ -21,28 +22,62 @@
     </div>
 </header>
 
-<main class="chat">
-    <div class="warning" th:if="${warning}" th:text="${warning}"></div>
+<div class="warning" th:if="${warning}" th:text="${warning}"></div>
 
-    <ul id="messages" class="messages">
-        <li th:each="message : ${messages}" th:classappend="${message.mine} ? 'mine' : ''">
-            <span class="author" th:text="${message.author}">alice</span>
-            <span class="body" th:text="${message.body}">message</span>
-            <span class="time" th:text="${message.time}">12:00</span>
-        </li>
-    </ul>
+<main class="workspace">
+    <aside class="sidebar">
+        <h2>Conversations</h2>
+        <ul class="rooms">
+            <li th:each="room : ${rooms}"
+                th:classappend="${selected != null and room.id == selected.id} ? 'active' : ''">
+                <a th:href="@{/chat(room=${room.id})}">
+                    <span th:text="${room.name}">salon</span>
+                    <span class="unread" th:attr="data-room=${room.id}"></span>
+                </a>
+            </li>
+            <li class="empty" th:if="${#lists.isEmpty(rooms)}">Aucune conversation pour l'instant.</li>
+        </ul>
 
-    <form id="composer" class="composer">
-        <input id="messageInput" type="text" autocomplete="off" maxlength="2000"
-               placeholder="Écrivez votre message…" required/>
-        <button type="submit">Envoyer</button>
-    </form>
+        <form class="panel" th:action="@{/rooms}" method="post">
+            <h3>Nouvelle conversation</h3>
+            <input type="text" name="name" placeholder="Nom du salon" required maxlength="100"/>
+            <input type="text" name="invitees" placeholder="Inviter (alice, bob)"/>
+            <button type="submit">Créer</button>
+        </form>
+
+        <form class="panel" th:if="${selected}" th:action="@{/rooms/invite}" method="post">
+            <h3>Inviter dans ce salon</h3>
+            <input type="hidden" name="room" th:value="${selected.id}"/>
+            <input type="text" name="user" placeholder="Nom d'utilisateur" required/>
+            <button type="submit">Inviter</button>
+        </form>
+    </aside>
+
+    <section class="conversation">
+        <ul id="messages" class="messages">
+            <li th:each="message : ${messages}" th:classappend="${message.mine} ? 'mine' : ''">
+                <span class="author" th:text="${message.author}">alice</span>
+                <span class="body" th:text="${message.body}">message</span>
+                <span class="time" th:text="${message.time}">12:00</span>
+            </li>
+        </ul>
+
+        <form id="composer" class="composer" th:if="${selected}">
+            <input id="messageInput" type="text" autocomplete="off" maxlength="2000"
+                   placeholder="Écrivez votre message…" required/>
+            <button type="submit">Envoyer</button>
+        </form>
+        <p class="empty" th:unless="${selected}">
+            Créez une conversation, ou attendez d'être invité : l'invitation est acceptée automatiquement.
+        </p>
+    </section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
 <script th:inline="javascript">
     /*<![CDATA[*/
     const currentUser = /*[[${currentUser}]]*/ 'user';
+    const currentRoom = /*[[${selected != null} ? ${selected.id} : null]]*/ null;
     const endpoint = (window.location.protocol === 'https:' ? 'wss://' : 'ws://')
         + window.location.host + '/ws-chat';
 
@@ -73,6 +108,15 @@
         messages.scrollTop = messages.scrollHeight;
     }
 
+    // A message for another conversation only badges its entry in the sidebar.
+    function badge(roomId) {
+        const marker = document.querySelector('.unread[data-room="' + roomId + '"]');
+        if (marker) {
+            marker.textContent = String((parseInt(marker.textContent, 10) || 0) + 1);
+            marker.classList.add('visible');
+        }
+    }
+
     const client = new StompJs.Client({
         brokerURL: endpoint,
         reconnectDelay: 3000
@@ -81,8 +125,15 @@
     client.onConnect = function () {
         connection.textContent = 'en ligne';
         connection.classList.remove('offline');
-        client.subscribe('/topic/chat', function (frame) {
-            append(JSON.parse(frame.body));
+        // A single subscription, whatever the number of conversations: Spring resolves
+        // /user/** against this session's own principal.
+        client.subscribe('/user/queue/messages', function (frame) {
+            const message = JSON.parse(frame.body);
+            if (message.roomId === currentRoom) {
+                append(message);
+            } else {
+                badge(message.roomId);
+            }
         });
         client.subscribe('/user/queue/errors', function (frame) {
             console.warn('Chat error:', frame.body);
@@ -100,15 +151,21 @@
 
     client.activate();
 
-    document.getElementById('composer').addEventListener('submit', function (event) {
-        event.preventDefault();
-        const body = input.value.trim();
-        if (body.length === 0 || !client.connected) {
-            return;
-        }
-        client.publish({destination: '/app/chat.send', body: JSON.stringify({body: body})});
-        input.value = '';
-    });
+    const composer = document.getElementById('composer');
+    if (composer) {
+        composer.addEventListener('submit', function (event) {
+            event.preventDefault();
+            const body = input.value.trim();
+            if (body.length === 0 || !client.connected || !currentRoom) {
+                return;
+            }
+            client.publish({
+                destination: '/app/chat.send',
+                body: JSON.stringify({roomId: currentRoom, body: body})
+            });
+            input.value = '';
+        });
+    }
 
     messages.scrollTop = messages.scrollHeight;
     /*]]>*/

@@ -22,6 +22,12 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
  * </ol>
  * The order matters: without the first one, the second would only ever see an anonymous user.
  *
+ * <p>Going multi-room changed nothing here, and that is the point. Because messages are delivered
+ * on user destinations rather than on one topic per room, there is no {@code /topic/rooms/{id}}
+ * subscription whose membership would have to be checked on every SUBSCRIBE frame: Spring resolves
+ * {@code /user/**} against the session's own principal, so a user can only ever subscribe to their
+ * own queue.
+ *
  * <p>The interceptors are wired by hand rather than through {@code @EnableWebSocketSecurity}, whose
  * CSRF interceptor expects the token to be carried into the WebSocket session attributes — brittle
  * with a native WebSocket. The handshake is a same-origin, session-authenticated GET, and CSRF is
@@ -53,7 +59,8 @@ public class WebSocketSecurityConfiguration implements WebSocketMessageBrokerCon
         return MessageMatcherDelegatingAuthorizationManager.builder()
                 // CONNECT, DISCONNECT, heartbeats: no destination, but an authenticated user is required.
                 .nullDestMatcher().authenticated()
-                .simpSubscribeDestMatchers(SimpMessagingChatPush.BROWSER_TOPIC, "/user/queue/errors").authenticated()
+                .simpSubscribeDestMatchers("/user" + SimpMessagingChatPush.USER_MESSAGES_QUEUE,
+                        "/user/queue/errors").authenticated()
                 .simpDestMatchers(ChatWebSocketConfiguration.APPLICATION_PREFIX + "/**").authenticated()
                 .anyMessage().denyAll()
                 .build();

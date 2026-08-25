@@ -3,16 +3,19 @@ package fr.poc.chat.bff.presentation.security;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.provisioning.JdbcUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
+import javax.sql.DataSource;
+
 /**
- * HTTP security of the BFF: form login over two in-memory users, everything else authenticated.
- * The WebSocket handshake goes through this chain too, which is how the STOMP session inherits
- * the authenticated principal.
+ * HTTP security of the BFF: form login over the accounts stored in PostgreSQL, everything else
+ * authenticated.
+ *
+ * <p>The WebSocket handshake goes through this chain too, which is how the STOMP session inherits
+ * the authenticated principal. HTTP sessions themselves are kept in the database by Spring Session,
+ * so nothing about a logged-in user lives in the servlet container's memory.
  */
 @Configuration
 public class WebSecurityConfiguration {
@@ -42,21 +45,13 @@ public class WebSecurityConfiguration {
     }
 
     /**
-     * The two POC identities, in memory. Their user names double as Matrix localparts, which is
-     * what lets the adapter act on their behalf without any identity mapping.
+     * Accounts come from the {@code users} and {@code authorities} tables, with bcrypt passwords.
      *
-     * @return the in-memory user store
+     * @param dataSource the shared PostgreSQL database
+     * @return the JDBC backed user store
      */
     @Bean
-    public UserDetailsService userDetailsService() {
-        UserDetails alice = User.withUsername(ChatUsers.ALICE)
-                .password("{noop}alice123")
-                .roles("USER")
-                .build();
-        UserDetails bob = User.withUsername(ChatUsers.BOB)
-                .password("{noop}bob123")
-                .roles("USER")
-                .build();
-        return new InMemoryUserDetailsManager(alice, bob);
+    public UserDetailsService userDetailsService(DataSource dataSource) {
+        return new JdbcUserDetailsManager(dataSource);
     }
 }

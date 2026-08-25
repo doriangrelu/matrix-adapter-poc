@@ -1,5 +1,7 @@
 target/
 synapse-data/
+postgres-data/
+pantalaimon-data/
 *.iml
 .idea/
 .vscode/

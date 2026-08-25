@@ -9,7 +9,8 @@
 <body class="centered">
 <form class="card login" th:action="@{/login}" method="post">
     <h1>POC Chat Matrix</h1>
-    <p class="hint">Comptes de démonstration : <code>alice / alice123</code> · <code>bob / bob123</code></p>
+    <p class="hint">Comptes de démonstration : <code>alice / alice123</code> · <code>bob / bob123</code> ·
+        <code>carol / carol123</code></p>
 
     <div class="alert" th:if="${param.error}">Identifiants invalides.</div>
     <div class="notice" th:if="${param.logout}">Vous êtes déconnecté.</div>

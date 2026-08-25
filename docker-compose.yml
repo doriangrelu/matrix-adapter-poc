@@ -1,5 +1,27 @@
 services:
 
+  # Durable state for both Spring services: chat users, Matrix sessions, sync cursors,
+  # BFF accounts and HTTP sessions. Nothing is kept in memory.
+  postgres:
+    image: postgres:16-alpine
+    container_name: poc-postgres
+    environment:
+      POSTGRES_DB: chatpoc
+      POSTGRES_USER: chatpoc
+      POSTGRES_PASSWORD: chatpoc
+      TZ: Europe/Paris
+    volumes:
+      - ./postgres-data:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chatpoc -d chatpoc"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
   synapse:
     image: matrixdotorg/synapse:latest
     container_name: poc-synapse
@@ -24,10 +46,16 @@ services:
       TZ: Europe/Paris
       MATRIX_BASE_URL: http://synapse:8008
       MATRIX_SERVER_NAME: localhost
+      DB_URL: jdbc:postgresql://postgres:5432/chatpoc
+      DB_USERNAME: chatpoc
+      DB_PASSWORD: chatpoc
       ADAPTER_SERVICE_TOKEN: poc-shared-service-token
       ADAPTER_CRYPTO_KEY: cG9jLW1hdHJpeC1hZGFwdGVyLWRlbW8ta2V5LTMyISE=
     depends_on:
-      - synapse
+      postgres:
+        condition: service_healthy
+      synapse:
+        condition: service_started
     ports:
       - "8081:8081"
     restart: unless-stopped
@@ -40,10 +68,15 @@ services:
     environment:
       TZ: Europe/Paris
       ADAPTER_BASE_URL: http://matrix-adapter:8081
-      ADAPTER_WS_URL: ws://matrix-adapter:8081/ws
       ADAPTER_SERVICE_TOKEN: poc-shared-service-token
+      DB_URL: jdbc:postgresql://postgres:5432/chatpoc
+      DB_USERNAME: chatpoc
+      DB_PASSWORD: chatpoc
     depends_on:
-      - matrix-adapter
+      postgres:
+        condition: service_healthy
+      matrix-adapter:
+        condition: service_started
     ports:
       - "8080:8080"
     restart: unless-stopped

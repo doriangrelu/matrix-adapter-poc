@@ -4,26 +4,26 @@ server:
 spring:
   application:
     name: matrix-adapter
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/chatpoc}
+    username: ${DB_USERNAME:chatpoc}
+    password: ${DB_PASSWORD:chatpoc}
+  jpa:
+    hibernate:
+      # The schema is owned by the database container, the application only checks it matches.
+      ddl-auto: validate
+    open-in-view: false
 
 matrix:
   base-url: ${MATRIX_BASE_URL:http://localhost:8008}
   server-name: ${MATRIX_SERVER_NAME:localhost}
-  # Dedicated account used only to drain the timeline and relay it over STOMP.
-  relay-user: poc-relay
   sync-timeout-ms: 30000
-  room:
-    alias-localpart: poc-chat
-    display-name: POC Chat
-  users:
-    - localpart: alice
-      password: ${MATRIX_ALICE_PASSWORD:alice-matrix-secret}
-    - localpart: bob
-      password: ${MATRIX_BOB_PASSWORD:bob-matrix-secret}
-    - localpart: poc-relay
-      password: ${MATRIX_RELAY_PASSWORD:relay-matrix-secret}
 
 adapter:
   service-token: ${ADAPTER_SERVICE_TOKEN:poc-shared-service-token}
+  # The consumer reconnects when the stream expires; keeping it bounded avoids
+  # half-dead connections lingering forever.
+  stream-timeout-ms: 3600000
   crypto:
     # 32 bytes, base64 encoded. Rotate it and every stored body becomes unreadable.
     key: ${ADAPTER_CRYPTO_KEY:cG9jLW1hdHJpeC1hZGFwdGVyLWRlbW8ta2V5LTMyISE=}

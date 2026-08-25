@@ -1,8 +1,9 @@
 package fr.poc.chat.bff.infrastructure.config;
 
-import fr.poc.chat.bff.application.service.RoomAccessService;
-import fr.poc.chat.bff.application.usecase.BroadcastIncomingMessageUseCase;
-import fr.poc.chat.bff.application.usecase.LoadConversationUseCase;
+import fr.poc.chat.bff.application.service.UserRoomsService;
+import fr.poc.chat.bff.application.usecase.DeliverIncomingMessageUseCase;
+import fr.poc.chat.bff.application.usecase.LoadWorkspaceUseCase;
+import fr.poc.chat.bff.application.usecase.OpenConversationUseCase;
 import fr.poc.chat.bff.application.usecase.SendChatMessageUseCase;
 import fr.poc.chat.bff.domain.port.ChatBackendPort;
 import fr.poc.chat.bff.domain.port.ChatPushPort;
@@ -16,24 +17,29 @@ import org.springframework.context.annotation.Configuration;
 public class BffApplicationLayerConfiguration {
 
     @Bean
-    public RoomAccessService roomAccessService(ChatBackendPort backend) {
-        return new RoomAccessService(backend);
+    public UserRoomsService userRoomsService(ChatBackendPort backend) {
+        return new UserRoomsService(backend);
     }
 
     @Bean
-    public LoadConversationUseCase loadConversationUseCase(ChatBackendPort backend,
-                                                           RoomAccessService roomAccess,
-                                                           ChatAdapterProperties properties) {
-        return new LoadConversationUseCase(backend, roomAccess, properties.historySize());
+    public LoadWorkspaceUseCase loadWorkspaceUseCase(ChatBackendPort backend,
+                                                     UserRoomsService userRooms,
+                                                     ChatAdapterProperties properties) {
+        return new LoadWorkspaceUseCase(backend, userRooms, properties.historySize());
     }
 
     @Bean
-    public SendChatMessageUseCase sendChatMessageUseCase(ChatBackendPort backend, RoomAccessService roomAccess) {
-        return new SendChatMessageUseCase(backend, roomAccess);
+    public SendChatMessageUseCase sendChatMessageUseCase(ChatBackendPort backend, UserRoomsService userRooms) {
+        return new SendChatMessageUseCase(backend, userRooms);
     }
 
     @Bean
-    public BroadcastIncomingMessageUseCase broadcastIncomingMessageUseCase(ChatPushPort push) {
-        return new BroadcastIncomingMessageUseCase(push);
+    public OpenConversationUseCase openConversationUseCase(ChatBackendPort backend, UserRoomsService userRooms) {
+        return new OpenConversationUseCase(backend, userRooms);
+    }
+
+    @Bean
+    public DeliverIncomingMessageUseCase deliverIncomingMessageUseCase(ChatPushPort push) {
+        return new DeliverIncomingMessageUseCase(push);
     }
 }

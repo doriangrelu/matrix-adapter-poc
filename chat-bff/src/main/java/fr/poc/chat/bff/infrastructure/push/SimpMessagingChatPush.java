@@ -6,12 +6,17 @@ import fr.poc.chat.bff.presentation.ws.dto.ChatMessagePayload;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 
 /**
- * Pushes messages to the browsers over the STOMP broker of the BFF.
+ * Pushes messages to the browsers of one user over the STOMP broker of the BFF.
+ *
+ * <p>Delivery goes through Spring's user destinations: the message is written to
+ * {@code /user/queue/messages}, which Spring resolves to the sessions of that user alone. No
+ * per-room topic, and therefore no per-room subscription to authorize — a browser subscribes once
+ * and receives every conversation it is entitled to.
  */
 public class SimpMessagingChatPush implements ChatPushPort {
 
-    /** Destination the browsers subscribe to. */
-    public static final String BROWSER_TOPIC = "/topic/chat";
+    /** Destination the browsers subscribe to, resolved per user by Spring. */
+    public static final String USER_MESSAGES_QUEUE = "/queue/messages";
 
     private final SimpMessagingTemplate messagingTemplate;
 
@@ -22,13 +27,9 @@ public class SimpMessagingChatPush implements ChatPushPort {
         this.messagingTemplate = messagingTemplate;
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * <p>Broadcast to everyone: the POC has a single, shared conversation.
-     */
     @Override
-    public void broadcast(ChatMessageView message) {
-        messagingTemplate.convertAndSend(BROWSER_TOPIC, ChatMessagePayload.from(message));
+    public void pushToUser(String recipient, ChatMessageView message) {
+        messagingTemplate.convertAndSendToUser(recipient, USER_MESSAGES_QUEUE,
+                ChatMessagePayload.from(message));
     }
 }
